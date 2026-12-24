@@ -362,30 +362,9 @@
                 <button type="submit" class="btn btn-primary">Kirim</button>
               </form>
 
-              <div style="margin-top:12px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--bg-subtle);">
-                <div style="font-weight:700; font-size:13px; margin-bottom:8px;">🔔 Nada Hasil Scan</div>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px;">
-                  <div>
-                    <label for="soundSuccessFile" style="font-size:12px;">Berhasil</label>
-                    <input type="file" id="soundSuccessFile" accept="audio/*" class="form-control" style="padding:6px;">
-                    <small id="soundSuccessName" style="color:var(--text-muted); display:block; margin-top:3px;">Menggunakan nada bawaan</small>
-                  </div>
-                  <div>
-                    <label for="soundFailureFile" style="font-size:12px;">Gagal</label>
-                    <input type="file" id="soundFailureFile" accept="audio/*" class="form-control" style="padding:6px;">
-                    <small id="soundFailureName" style="color:var(--text-muted); display:block; margin-top:3px;">Menggunakan nada bawaan</small>
-                  </div>
-                  <div>
-                    <label for="soundAlreadyFile" style="font-size:12px;">Sudah Absen</label>
-                    <input type="file" id="soundAlreadyFile" accept="audio/*" class="form-control" style="padding:6px;">
-                    <small id="soundAlreadyName" style="color:var(--text-muted); display:block; margin-top:3px;">Menggunakan nada bawaan</small>
-                  </div>
-                </div>
-                <div style="display:flex; gap:6px; margin-top:8px;">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="testScanSounds()">▶️ Uji Nada</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="clearScanSounds()">Hapus Nada Upload</button>
-                </div>
-              </div>
+              <label style="font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-muted); font-weight:600;">
+                <input type="checkbox" id="chkSuaraSiswa"> 🔊 Suara Panggil Nama Siswa
+              </label>
 
               <div id="notifSiswa" class="hidden"></div>
             </div>
@@ -825,6 +804,33 @@
                     </div>
                   </div>
                   <button type="button" id="btnUploadLogo" class="btn btn-primary btn-sm" onclick="uploadLogoSekolah()">⬆️ Unggah &amp; Pasang Logo</button>
+                </div>
+
+                <div class="card" style="margin-bottom:0;">
+                  <div class="card-header">
+                    <div>
+                      <div class="card-title">🔊 Suara Status Scan</div>
+                      <div class="card-subtitle">File disimpan ke bucket Supabase <code>scan-sounds</code>.</div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="soundSuccess">Suara Scan Berhasil</label>
+                    <input type="file" id="soundSuccess" accept="audio/*" class="form-control">
+                    <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="uploadScanSound('success')">Unggah Berhasil</button>
+                    <div id="soundSuccessStatus" style="font-size:11.5px;color:var(--text-muted);margin-top:5px;"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="soundFailed">Suara Scan Gagal</label>
+                    <input type="file" id="soundFailed" accept="audio/*" class="form-control">
+                    <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="uploadScanSound('failed')">Unggah Gagal</button>
+                    <div id="soundFailedStatus" style="font-size:11.5px;color:var(--text-muted);margin-top:5px;"></div>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="soundAlready">Suara Sudah Scan</label>
+                    <input type="file" id="soundAlready" accept="audio/*" class="form-control">
+                    <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="uploadScanSound('already')">Unggah Sudah Scan</button>
+                    <div id="soundAlreadyStatus" style="font-size:11.5px;color:var(--text-muted);margin-top:5px;"></div>
+                  </div>
                 </div>
 
                 <div class="card" style="margin-bottom:0;">

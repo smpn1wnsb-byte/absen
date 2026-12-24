@@ -19,6 +19,7 @@
   var guruKameraLiveSiap = false;
   var guruFallbackImg = null;
   var uploadFotoTargetSiswaId = null;
+  var scanSoundUrls = {};
 
   var cacheJadwal = [];
   var cacheKelasJadwal = {};
@@ -167,19 +168,132 @@
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
-  function playBeep(ok) {
+  function openScanSoundDB() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error('IndexedDB tidak tersedia')); return; }
+      var request = indexedDB.open('absen-scan-sounds', 1);
+      request.onupgradeneeded = function () {
+        if (!request.result.objectStoreNames.contains('sounds')) request.result.createObjectStore('sounds');
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error); };
+    });
+  }
+
+  async function loadScanSound(key) {
+    if (scanSoundUrls[key]) return scanSoundUrls[key];
+    try {
+      var db = await openScanSoundDB();
+      var record = await new Promise(function (resolve, reject) {
+        var request = db.transaction('sounds', 'readonly').objectStore('sounds').get(key);
+        request.onsuccess = function () { resolve(request.result || null); };
+        request.onerror = function () { reject(request.error); };
+      });
+      if (record && record.blob) {
+        scanSoundUrls[key] = URL.createObjectURL(record.blob);
+        return scanSoundUrls[key];
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  async function saveScanSound(key, file) {
+    var db = await openScanSoundDB();
+    await new Promise(function (resolve, reject) {
+      var transaction = db.transaction('sounds', 'readwrite');
+      transaction.objectStore('sounds').put({ blob: file, name: file.name }, key);
+      transaction.oncomplete = resolve;
+      transaction.onerror = function () { reject(transaction.error); };
+    });
+    if (scanSoundUrls[key]) URL.revokeObjectURL(scanSoundUrls[key]);
+    delete scanSoundUrls[key];
+    scanSoundUrls[key] = URL.createObjectURL(file);
+    localStorage.setItem('absen_scan_sound_name_' + key, file.name);
+  }
+
+  async function clearScanSounds() {
+    var db = await openScanSoundDB();
+    await new Promise(function (resolve, reject) {
+      var transaction = db.transaction('sounds', 'readwrite');
+      var store = transaction.objectStore('sounds');
+      ['success', 'failure', 'already'].forEach(function (key) { store.delete(key); });
+      transaction.oncomplete = resolve;
+      transaction.onerror = function () { reject(transaction.error); };
+    });
+    ['success', 'failure', 'already'].forEach(function (key) {
+      if (scanSoundUrls[key]) URL.revokeObjectURL(scanSoundUrls[key]);
+      delete scanSoundUrls[key];
+      localStorage.removeItem('absen_scan_sound_name_' + key);
+      var input = document.getElementById('sound' + key.charAt(0).toUpperCase() + key.slice(1) + 'File');
+      if (input) input.value = '';
+      var name = document.getElementById('sound' + key.charAt(0).toUpperCase() + key.slice(1) + 'Name');
+      if (name) name.textContent = 'Menggunakan nada bawaan';
+    });
+  }
+
+  async function setupScanSoundControls() {
+    var controls = [
+      { key: 'success', input: 'soundSuccessFile', name: 'soundSuccessName' },
+      { key: 'failure', input: 'soundFailureFile', name: 'soundFailureName' },
+      { key: 'already', input: 'soundAlreadyFile', name: 'soundAlreadyName' }
+    ];
+    controls.forEach(function (control) {
+      var input = document.getElementById(control.input);
+      var name = document.getElementById(control.name);
+      var savedName = localStorage.getItem('absen_scan_sound_name_' + control.key);
+      if (name && savedName) name.textContent = savedName;
+      if (input) input.addEventListener('change', async function () {
+        if (!input.files || !input.files[0]) return;
+        try {
+          await saveScanSound(control.key, input.files[0]);
+          if (name) name.textContent = input.files[0].name;
+          window.showToast('success', 'Nada ' + control.key + ' disimpan.');
+        } catch (e) {
+          window.showToast('error', 'Nada gagal disimpan: ' + (e.message || e));
+        }
+      });
+    });
+  }
+
+  function playDefaultBeep(ok, already) {
     try {
       var ctx = new (window.AudioContext || window.webkitAudioContext)();
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
-      osc.type = ok ? 'sine' : 'sawtooth';
-      osc.frequency.value = ok ? 920 : 280;
+      osc.type = already ? 'triangle' : (ok ? 'sine' : 'sawtooth');
+      osc.frequency.value = already ? 520 : (ok ? 920 : 280);
       gain.gain.value = 0.16;
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      setTimeout(function () { osc.stop(); ctx.close(); }, ok ? 140 : 280);
+      setTimeout(function () { osc.stop(); ctx.close(); }, already ? 220 : (ok ? 140 : 280));
     } catch (e) {}
+  }
+
+  async function playScanSound(status) {
+    var key = status === 'success' ? 'success' : (status === 'warning' ? 'already' : 'failure');
+    var url = await loadScanSound(key);
+    if (url) {
+      try {
+        var audio = new Audio(url);
+        await audio.play();
+        return;
+      } catch (e) {}
+    }
+    playDefaultBeep(status === 'success', status === 'warning');
+  }
+
+  async function testScanSounds() {
+    await playScanSound('success');
+    setTimeout(function () { playScanSound('warning'); }, 500);
+    setTimeout(function () { playScanSound('error'); }, 1000);
+  }
+
+  window.clearScanSounds = clearScanSounds;
+  window.testScanSounds = testScanSounds;
+
+  async function playBeep(ok) {
+    await playScanSound(ok ? 'success' : 'error');
   }
 
   function ucapkan(teks) {
@@ -705,7 +819,7 @@
       }
       showNotif('notifSiswa', data.status, msgText);
       window.showToast(data.status, msgText, data.status === 'success' ? 'Presensi Tercatat' : 'Info Presensi');
-      playBeep(data.status === 'success');
+      playScanSound(data.status);
       if (data.status === 'success' && data.siswa) {
         ucapkan(data.siswa.nama + ', ' + data.ket_status);
         loadRiwayatScanHariIni();
@@ -714,7 +828,7 @@
       var errMsg = 'Gagal memproses: ' + (err.message || err);
       showNotif('notifSiswa', 'error', errMsg);
       window.showToast('error', errMsg);
-      playBeep(false);
+      playScanSound('error');
     }
   }
 
@@ -1745,6 +1859,7 @@
 
   // ==================== EVENT LISTENERS ====================
   function bindEvents() {
+    setupScanSoundControls();
     document.getElementById('btnTogglePass').addEventListener('click', function () {
       var inp = document.getElementById('loginPassword');
       inp.type = inp.type === 'password' ? 'text' : 'password';

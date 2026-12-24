@@ -232,28 +232,42 @@
       return;
     }
     var file = input.files[0];
-    var ext = (file.name.split('.').pop() || 'audio').toLowerCase().replace(/[^a-z0-9]/g, '') || 'audio';
-    var path = kind + '/' + Date.now() + '.' + ext;
+    var ext = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    var allowedExt = ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'webm', 'mpeg', 'mp4'];
+    var isAudio = (file.type && file.type.indexOf('audio/') === 0) || allowedExt.indexOf(ext) !== -1;
+    if (!isAudio) {
+      window.showToast('warning', 'File harus berupa audio (MP3, WAV, OGG, dan format audio lain).');
+      return;
+    }
+    ext = ext || 'audio';
+    var path = kind + '/current.' + ext;
     try {
+      window.showToast('info', 'Mengunggah file suara ke Supabase...');
       var up = await sb.storage.from(SCAN_SOUND_BUCKET).upload(path, file, {
         contentType: file.type || 'application/octet-stream',
         upsert: true
       });
       if (up.error) throw up.error;
-      var publicUrl = sb.storage.from(SCAN_SOUND_BUCKET).getPublicUrl(path).data.publicUrl;
+      var publicUrl = sb.storage.from(SCAN_SOUND_BUCKET).getPublicUrl(path).data.publicUrl + '?t=' + Date.now();
       localStorage.setItem(scanSoundKey(kind), publicUrl);
       var manifest = {};
       ['success', 'failed', 'already'].forEach(function (item) {
         manifest[item] = localStorage.getItem(scanSoundKey(item)) || '';
       });
-      await sb.storage.from(SCAN_SOUND_BUCKET).upload('manifest.json', new Blob([JSON.stringify(manifest)], { type: 'application/json' }), {
+      var manifestUp = await sb.storage.from(SCAN_SOUND_BUCKET).upload('manifest.json', new Blob([JSON.stringify(manifest)], { type: 'application/json' }), {
         contentType: 'application/json',
         upsert: true
       });
+      if (manifestUp.error) {
+        refreshScanSoundStatus();
+        window.showToast('warning', 'Audio tersimpan, tetapi manifest gagal diperbarui: ' + manifestUp.error.message);
+        return;
+      }
       refreshScanSoundStatus();
       window.showToast('success', 'File suara tersimpan ke Supabase.', 'Suara Tersimpan');
     } catch (e) {
-      window.showToast('error', 'Gagal mengunggah suara: ' + (e.message || e));
+      var detail = e.message || e;
+      window.showToast('error', 'Gagal mengunggah suara: ' + detail + '. Pastikan bucket scan-sounds sudah dibuat dan bersifat public dengan policy upload untuk anon.');
     }
   };
 

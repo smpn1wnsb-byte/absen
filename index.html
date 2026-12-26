@@ -18,6 +18,7 @@
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="assets/qrcode-offline.js"></script>
   <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
 
@@ -362,6 +363,16 @@
                 <button type="submit" class="btn btn-primary">Kirim</button>
               </form>
 
+              <fieldset style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin:0 0 12px;">
+                <legend style="font-size:12px; font-weight:700; color:var(--text-muted); padding:0 6px;">Status Siswa</legend>
+                <div style="display:flex; flex-wrap:wrap; gap:14px;">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="statusScanSiswa" value="Hadir" checked> HADIR</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="statusScanSiswa" value="Sakit"> SAKIT</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="statusScanSiswa" value="Izin"> IZIN</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="statusScanSiswa" value="Alpa"> ALPA</label>
+                </div>
+              </fieldset>
+
               <label style="font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-muted); font-weight:600;">
                 <input type="checkbox" id="chkSuaraSiswa"> 🔊 Suara Panggil Nama Siswa
               </label>
@@ -575,8 +586,12 @@
                 <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Filter Kelas</label>
                 <select id="lapSiswaKelas" class="form-control"><option value="">Semua Kelas</option></select>
               </div>
+              <div>
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Batas Masuk Pagi</label>
+                <input type="time" id="lapSiswaPagi" class="form-control" value="07:00" step="60">
+              </div>
               <button type="button" class="btn btn-primary" onclick="loadLaporanSiswa()">Terapkan Filter</button>
-              <button type="button" class="btn btn-supa" onclick="exportLaporanCSV('siswa')">⬇️ Ekspor CSV Siswa</button>
+              <button type="button" class="btn btn-supa" onclick="exportLaporanCSV('siswa')">⬇️ Ekspor Excel Siswa</button>
               <button type="button" class="btn btn-outline" onclick="cetakLaporan('siswa')">🖨️ Cetak / PDF Siswa</button>
             </div>
           </div>
@@ -636,6 +651,48 @@
                 <div><strong id="ttdNamaWali" style="text-decoration:underline;">( ________________________ )</strong></div>
                 <div id="ttdNipWali">NIP. -</div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: REKAP KEHADIRAN SISWA ==================== -->
+        <section id="view-rekap-kehadiran" class="hidden">
+          <div class="card no-print">
+            <div class="card-header">
+              <div>
+                <div class="card-title">📊 Rekap Kehadiran</div>
+                <div class="card-subtitle">Rekap kehadiran siswa per hari dalam satu bulan</div>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+              <div>
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Bulan</label>
+                <input type="month" id="rekapBulan" class="form-control" onchange="loadRekapKehadiran()">
+              </div>
+              <div>
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Pilih Kelas</label>
+                <select id="rekapKelas" class="form-control" onchange="loadRekapKehadiran()"><option value="">Semua Kelas</option></select>
+              </div>
+              <div>
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Batas Masuk Pagi</label>
+                <input type="time" id="rekapPagi" class="form-control" value="07:00" onchange="loadRekapKehadiran()">
+              </div>
+              <button type="button" class="btn btn-supa" onclick="downloadRekapExcel()">⬇️ Download</button>
+            </div>
+          </div>
+
+          <div class="card" style="overflow-x:auto;">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="rekapJudul">Rekap Kehadiran Bulanan</div>
+                <div class="card-subtitle">Sel kosong berarti siswa tidak memiliki data scan pada tanggal tersebut</div>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height:75vh;">
+              <table id="tabelRekapKehadiran" style="min-width:1500px;">
+                <thead id="theadRekapKehadiran"></thead>
+                <tbody id="tbodyRekapKehadiran"></tbody>
+              </table>
             </div>
           </div>
         </section>

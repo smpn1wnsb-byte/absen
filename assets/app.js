@@ -476,6 +476,7 @@
     guru: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
     'laporan-guru': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
     'laporan-siswa': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+    'rekap-kehadiran': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>',
     jadwal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
     admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     kartu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>'
@@ -487,6 +488,7 @@
     guru: 'Absensi GPS & Selfie Guru',
     'laporan-guru': 'Laporan Absensi Guru',
     'laporan-siswa': 'Laporan Absensi Siswa',
+    'rekap-kehadiran': 'Rekap Kehadiran',
     jadwal: 'Kelola Jadwal Kustom',
     admin: 'Panel Administrator',
     kartu: 'Cetak Kartu Pelajar Landscape'
@@ -515,7 +517,10 @@
 
     html += '<div class="nav-section-label">Laporan &amp; Cetak</div>';
     html += navBtn('laporan-guru', 'Laporan Guru');
-    if (role !== 'guru') html += navBtn('laporan-siswa', 'Laporan Siswa');
+    if (role !== 'guru') {
+      html += navBtn('laporan-siswa', 'Laporan Siswa');
+      html += navBtn('rekap-kehadiran', 'Rekap Kehadiran');
+    }
 
     if (role === 'admin') {
       html += '<div class="nav-section-label">Administrasi</div>';
@@ -572,7 +577,7 @@
     }
 
     shell.classList.remove('hidden');
-    ['dashboard', 'siswa', 'guru', 'laporan-guru', 'laporan-siswa', 'jadwal', 'admin', 'kartu'].forEach(function (v) {
+    ['dashboard', 'siswa', 'guru', 'laporan-guru', 'laporan-siswa', 'rekap-kehadiran', 'jadwal', 'admin', 'kartu'].forEach(function (v) {
       var el = document.getElementById('view-' + v);
       if (el) el.classList.add('hidden');
     });
@@ -586,6 +591,7 @@
     else if (viewName === 'guru') await initViewGuru();
     else if (viewName === 'laporan-guru') await initViewLaporanGuru();
     else if (viewName === 'laporan-siswa') await initViewLaporanSiswa();
+    else if (viewName === 'rekap-kehadiran') await initViewRekapKehadiran();
     else if (viewName === 'jadwal') await initViewJadwal();
     else if (viewName === 'admin') await initViewAdmin();
     else if (viewName === 'kartu') await initViewKartu();
@@ -786,7 +792,12 @@
       var res = await sb.rpc('rpc_absen_siswa', { p_token: token, p_mode: modeSiswa });
       if (res.error) throw res.error;
       var data = res.data;
+      var selectedStatus = getSelectedStatusSiswa();
+      if (data && data.siswa && data.siswa.nisn) {
+        await applyStatusScanSiswa(data.siswa.nisn, selectedStatus);
+      }
       var msgText = data.message || '';
+      if (selectedStatus !== 'Hadir') msgText += ' • Status manual: ' + selectedStatus;
       if (data.status === 'success' && data.wa) {
         if (data.wa.wa_status === 'queued') msgText += ' • 📲 WA Fonnte dikirim ke ' + (data.wa.phone || 'ortu');
         else if (data.wa.wa_status === 'skipped_no_phone') msgText += ' • (No. WA ortu belum diisi)';
@@ -806,6 +817,27 @@
       window.showToast('error', errMsg);
       playScanSound('failed');
     }
+  }
+
+  function getSelectedStatusSiswa() {
+    var selected = document.querySelector('input[name="statusScanSiswa"]:checked');
+    return selected ? selected.value : 'Hadir';
+  }
+
+  async function applyStatusScanSiswa(nisn, status) {
+    var rowsRes = await sb
+      .from('absensi_siswa')
+      .select('id, siswa(nisn)')
+      .eq('tanggal', todayISO());
+    if (rowsRes.error) throw rowsRes.error;
+    var row = (rowsRes.data || []).find(function (r) {
+      return r.siswa && String(r.siswa.nisn) === String(nisn);
+    });
+    if (!row) return;
+    var patch = { keterangan: status };
+    if (status !== 'Hadir') patch.status = status;
+    var updateRes = await sb.from('absensi_siswa').update(patch).eq('id', row.id);
+    if (updateRes.error) throw updateRes.error;
   }
 
   async function initViewSiswa() {
@@ -1130,9 +1162,290 @@
     }).join('');
   };
 
+  async function initViewRekapKehadiran() {
+    var monthInput = document.getElementById('rekapBulan');
+    if (!monthInput.value) monthInput.value = todayISO().slice(0, 7);
+    var res = await sb.from('siswa').select('kelas').order('kelas', { ascending: true });
+    var classes = [];
+    (res.data || []).forEach(function (r) {
+      if (r.kelas && classes.indexOf(r.kelas) === -1) classes.push(r.kelas);
+    });
+    classes.sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); });
+    var sel = document.getElementById('rekapKelas');
+    var previous = sel.value;
+    sel.innerHTML = '<option value="">Semua Kelas</option>' + classes.map(function (k) {
+      return '<option value="' + esc(k) + '"' + (previous === k ? ' selected' : '') + '>' + esc(k) + '</option>';
+    }).join('');
+    await window.loadRekapKehadiran();
+  }
+
+  window.loadRekapKehadiran = async function () {
+    var bulan = document.getElementById('rekapBulan').value;
+    var kelas = document.getElementById('rekapKelas').value;
+    if (!bulan) return;
+    var monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    var parts = bulan.split('-');
+    document.getElementById('rekapJudul').textContent = 'Rekap Kehadiran ' + monthNames[Number(parts[1]) - 1] + ' ' + parts[0] + (kelas ? ' - Kelas ' + kelas : '');
+
+    var studentQuery = sb.from('siswa').select('id, nisn, nama, kelas').order('nama', { ascending: true });
+    if (kelas) studentQuery = studentQuery.eq('kelas', kelas);
+    var studentRes = await studentQuery;
+    var students = (studentRes.data || []).map(function (s) {
+      return { key: String(s.nisn || s.nama || s.id || ''), nisn: s.nisn || '', name: s.nama || '', kelas: s.kelas || '' };
+    }).filter(function (s) { return s.key; });
+    students.sort(function (a, b) {
+      var classCompare = String(a.kelas || '').localeCompare(String(b.kelas || ''), undefined, { numeric: true, sensitivity: 'base' });
+      return classCompare !== 0 ? classCompare : String(a.name || '').localeCompare(String(b.name || ''), 'id', { sensitivity: 'base' });
+    });
+
+    var year = Number(parts[0]), month = Number(parts[1]);
+    var start = bulan + '-01';
+    var end = year + '-' + String(month).padStart(2, '0') + '-' + String(new Date(year, month, 0).getDate()).padStart(2, '0');
+    var attendanceRes = await sb.from('absensi_siswa')
+      .select('tanggal, waktu_masuk, status, keterangan, siswa_id, siswa(nisn, nama, kelas)')
+      .gte('tanggal', start).lte('tanggal', end).order('tanggal', { ascending: true });
+    var attendance = attendanceRes.data || [];
+
+    var statusCode = function (r) {
+      var text = ((r.status || '') + ' ' + (r.keterangan || '')).toLowerCase();
+      if (text.indexOf('sakit') !== -1) return 'S';
+      if (text.indexOf('izin') !== -1) return 'I';
+      if (text.indexOf('alpa') !== -1 || text.indexOf('alpha') !== -1) return 'A';
+      if (text.indexOf('hadir') !== -1 || text.indexOf('terlambat') !== -1) return 'H';
+      return '';
+    };
+    var studentKey = function (r) {
+      var s = r.siswa || {};
+      return String(s.nisn || s.nama || r.siswa_id || '');
+    };
+    var timeMinutes = function (value) {
+      var p = String(value || '').split(':');
+      if (p.length < 2) return null;
+      var m = Number(p[0]) * 60 + Number(p[1]);
+      return isFinite(m) ? m : null;
+    };
+    var thresholdValue = document.getElementById('rekapPagi').value || '07:00';
+    var threshold = timeMinutes(thresholdValue);
+    if (threshold == null) threshold = 420;
+
+    var perStudentDay = {};
+    attendance.forEach(function (r) {
+      var key = studentKey(r), day = Number(String(r.tanggal).slice(8, 10));
+      if (!perStudentDay[key]) perStudentDay[key] = {};
+      var code = statusCode(r);
+      if (code && (!perStudentDay[key][day] || code === 'H')) perStudentDay[key][day] = code;
+    });
+
+    var thead = document.getElementById('theadRekapKehadiran');
+    var tbody = document.getElementById('tbodyRekapKehadiran');
+    thead.innerHTML = '<tr><th colspan="4">Identitas Siswa</th><th colspan="31">Tanggal</th><th colspan="5">Ringkasan</th></tr>' +
+      '<tr><th>No.</th><th>Nama</th><th>NISN</th><th>Kelas</th>' +
+      (function () { var h = ''; for (var d = 1; d <= 31; d++) h += '<th>' + d + '</th>'; return h; }()) +
+      '<th>H</th><th>S</th><th>I</th><th>A</th><th>&lt; ' + esc(thresholdValue) + '</th></tr>';
+
+    var fills = { H: '#86efac', S: '#fde047', I: '#93c5fd', A: '#fca5a5' };
+    var html = '';
+    students.forEach(function (s, index) {
+      html += '<tr><td>' + (index + 1) + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.nisn) + '</td><td>' + esc(s.kelas) + '</td>';
+      var counts = { H: 0, S: 0, I: 0, A: 0 }, earlyCount = 0;
+      for (var day = 1; day <= 31; day++) {
+        var code = (perStudentDay[s.key] || {})[day] || '';
+        if (counts[code] !== undefined) counts[code]++;
+        if (code === 'H') {
+          var early = attendance.some(function (r) {
+            var m = timeMinutes(r.waktu_masuk);
+            return studentKey(r) === s.key && Number(String(r.tanggal).slice(8, 10)) === day && statusCode(r) === 'H' && m != null && m < threshold;
+          });
+          if (early) earlyCount++;
+        }
+        html += '<td style="text-align:center;' + (fills[code] ? 'background:' + fills[code] + ';font-weight:700;' : '') + '">' + code + '</td>';
+      }
+      html += '<td>' + counts.H + '</td><td>' + counts.S + '</td><td>' + counts.I + '</td><td>' + counts.A + '</td><td>' + earlyCount + '</td></tr>';
+    });
+
+    var classes = [];
+    students.forEach(function (s) { if (s.kelas && classes.indexOf(s.kelas) === -1) classes.push(s.kelas); });
+    classes.sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); });
+    classes.forEach(function (className) {
+      html += '<tr style="font-weight:700;"><td colspan="3">Jumlah Total H - ' + esc(className) + '</td><td>' + esc(className) + '</td>';
+      for (var day = 1; day <= 31; day++) {
+        var keys = {};
+        attendance.forEach(function (r) {
+          var s = r.siswa || {};
+          if (String(s.kelas || '') === className && Number(String(r.tanggal).slice(8, 10)) === day && statusCode(r) === 'H') keys[studentKey(r)] = true;
+        });
+        html += '<td style="text-align:center;">' + Object.keys(keys).length + '</td>';
+      }
+      html += '<td colspan="5"></td></tr>';
+    });
+    tbody.innerHTML = html;
+  };
+
+  window.downloadRekapExcel = async function () {
+    if (!window.ExcelJS) {
+      window.showToast('error', 'Pustaka Excel belum termuat. Periksa koneksi internet lalu coba lagi.', 'Unduh Gagal');
+      return;
+    }
+    var bulan = document.getElementById('rekapBulan').value;
+    var selectedClass = document.getElementById('rekapKelas').value;
+    if (!bulan) {
+      window.showToast('error', 'Pilih bulan terlebih dahulu.', 'Unduh Gagal');
+      return;
+    }
+
+    var studentQuery = sb.from('siswa').select('id, nisn, nama, kelas').order('nama', { ascending: true });
+    if (selectedClass) studentQuery = studentQuery.eq('kelas', selectedClass);
+    var studentRes = await studentQuery;
+    if (studentRes.error) throw studentRes.error;
+    var students = (studentRes.data || []).map(function (s) {
+      return { key: String(s.nisn || s.nama || s.id || ''), nisn: s.nisn || '', name: s.nama || '', kelas: s.kelas || '' };
+    }).filter(function (s) { return s.key; });
+    students.sort(function (a, b) {
+      var classCompare = String(a.kelas || '').localeCompare(String(b.kelas || ''), undefined, { numeric: true, sensitivity: 'base' });
+      return classCompare !== 0 ? classCompare : String(a.name || '').localeCompare(String(b.name || ''), 'id', { sensitivity: 'base' });
+    });
+
+    var parts = bulan.split('-');
+    var year = Number(parts[0]), month = Number(parts[1]);
+    var start = bulan + '-01';
+    var end = bulan + '-' + String(new Date(year, month, 0).getDate()).padStart(2, '0');
+    var attendanceRes = await sb.from('absensi_siswa')
+      .select('tanggal, waktu_masuk, status, keterangan, siswa_id, siswa(nisn, nama, kelas)')
+      .gte('tanggal', start).lte('tanggal', end).order('tanggal', { ascending: true });
+    if (attendanceRes.error) throw attendanceRes.error;
+    var attendance = attendanceRes.data || [];
+
+    var statusCode = function (r) {
+      var text = ((r.status || '') + ' ' + (r.keterangan || '')).toLowerCase();
+      if (text.indexOf('sakit') !== -1) return 'S';
+      if (text.indexOf('izin') !== -1) return 'I';
+      if (text.indexOf('alpa') !== -1 || text.indexOf('alpha') !== -1) return 'A';
+      if (text.indexOf('hadir') !== -1 || text.indexOf('terlambat') !== -1) return 'H';
+      return '';
+    };
+    var studentKey = function (r) {
+      var s = r.siswa || {};
+      return String(s.nisn || s.nama || r.siswa_id || '');
+    };
+    var timeMinutes = function (value) {
+      var p = String(value || '').split(':');
+      if (p.length < 2) return null;
+      var m = Number(p[0]) * 60 + Number(p[1]);
+      return isFinite(m) ? m : null;
+    };
+    var thresholdValue = document.getElementById('rekapPagi').value || '07:00';
+    var threshold = timeMinutes(thresholdValue);
+    if (threshold == null) threshold = 420;
+
+    var workbook = new ExcelJS.Workbook();
+    workbook.creator = 'Absen Smart';
+    workbook.created = new Date();
+    var monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    var detail = workbook.addWorksheet('Data Hasil');
+    detail.addRow(['Tanggal', 'NISN', 'Nama Siswa', 'Kelas', 'Masuk', 'Pulang', 'Status', 'Keterangan']);
+    attendance.forEach(function (r) {
+      var s = r.siswa || {};
+      detail.addRow([r.tanggal, s.nisn || '', s.nama || '', s.kelas || '', r.waktu_masuk || '', '', r.status || '', r.keterangan || '']);
+    });
+    [12, 16, 24, 12, 12, 12, 16, 28].forEach(function (w, i) { detail.getColumn(i + 1).width = w; });
+    detail.views = [{ state: 'frozen', ySplit: 1 }];
+
+    var ws = workbook.addWorksheet(monthNames[month - 1] + ' ' + year);
+    var thin = { style: 'thin', color: { argb: 'FF64748B' } };
+    var border = { top: thin, left: thin, bottom: thin, right: thin };
+    var headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+    var fills = {
+      H: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF86EFAC' } },
+      S: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFDE047' } },
+      I: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF93C5FD' } },
+      A: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFCA5A5' } }
+    };
+    ws.mergeCells('E1:AI1'); ws.getCell('E1').value = 'Tanggal';
+    ws.mergeCells('AJ1:AN1'); ws.getCell('AJ1').value = 'Ringkasan';
+    ws.getCell('E1').fill = ws.getCell('AJ1').fill = headerFill;
+    ws.getCell('E1').font = ws.getCell('AJ1').font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    ws.getCell('E1').alignment = ws.getCell('AJ1').alignment = { horizontal: 'center', vertical: 'middle' };
+
+    ws.getCell('A2').value = 'No.'; ws.getCell('B2').value = 'Nama'; ws.getCell('C2').value = 'NISN'; ws.getCell('D2').value = 'Kelas';
+    for (var d = 1; d <= 31; d++) ws.getCell(2, 4 + d).value = d;
+    ['H', 'S', 'I', 'A', '< ' + thresholdValue].forEach(function (v, i) { ws.getCell(2, 36 + i).value = v; });
+    ws.getRow(2).eachCell(function (cell) {
+      cell.fill = headerFill; cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 9 }; cell.border = border;
+      cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    });
+
+    var perStudentDay = {};
+    attendance.forEach(function (r) {
+      var key = studentKey(r), day = Number(String(r.tanggal).slice(8, 10));
+      if (!perStudentDay[key]) perStudentDay[key] = {};
+      var code = statusCode(r);
+      if (code && (!perStudentDay[key][day] || code === 'H')) perStudentDay[key][day] = code;
+    });
+    students.forEach(function (st, idx) {
+      var rowNum = idx + 3;
+      ws.getCell(rowNum, 1).value = idx + 1;
+      ws.getCell(rowNum, 2).value = st.name;
+      ws.getCell(rowNum, 3).value = String(st.nisn);
+      ws.getCell(rowNum, 4).value = st.kelas;
+      var counts = { H: 0, S: 0, I: 0, A: 0 }, earlyDays = {};
+      for (var day = 1; day <= 31; day++) {
+        var code = (perStudentDay[st.key] || {})[day] || '';
+        var cell = ws.getCell(rowNum, 4 + day);
+        cell.value = code; cell.border = border; cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        if (fills[code]) cell.fill = fills[code];
+        if (counts[code] !== undefined) counts[code]++;
+        attendance.forEach(function (r) {
+          var m = timeMinutes(r.waktu_masuk);
+          if (code === 'H' && studentKey(r) === st.key && Number(String(r.tanggal).slice(8, 10)) === day && statusCode(r) === 'H' && m != null && m < threshold) earlyDays[day] = true;
+        });
+      }
+      ['H', 'S', 'I', 'A'].forEach(function (code, i) { ws.getCell(rowNum, 36 + i).value = counts[code] || 0; });
+      ws.getCell(rowNum, 40).value = Object.keys(earlyDays).length;
+      for (var c = 1; c <= 40; c++) { ws.getCell(rowNum, c).border = border; }
+    });
+
+    var classes = [];
+    students.forEach(function (s) { if (s.kelas && classes.indexOf(s.kelas) === -1) classes.push(s.kelas); });
+    classes.sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }); });
+    var bottom = students.length + 3;
+    classes.forEach(function (className, classIndex) {
+      var totalRow = bottom + classIndex;
+      ws.mergeCells(totalRow, 1, totalRow, 3);
+      ws.getCell(totalRow, 1).value = 'Jumlah Total H - ' + className;
+      ws.getCell(totalRow, 4).value = className;
+      for (var day = 1; day <= 31; day++) {
+        var keys = {};
+        attendance.forEach(function (r) {
+          var s = r.siswa || {};
+          if (String(s.kelas || '') === className && Number(String(r.tanggal).slice(8, 10)) === day && statusCode(r) === 'H') keys[studentKey(r)] = true;
+        });
+        ws.getCell(totalRow, 4 + day).value = Object.keys(keys).length;
+      }
+      ws.getRow(totalRow).eachCell(function (cell) { cell.border = border; cell.font = { bold: true }; });
+    });
+
+    ws.getColumn(1).width = 6; ws.getColumn(2).width = 24; ws.getColumn(3).width = 16; ws.getColumn(4).width = 12;
+    for (var dc = 5; dc <= 35; dc++) ws.getColumn(dc).width = 4;
+    for (var sc = 36; sc <= 40; sc++) ws.getColumn(sc).width = 11;
+    ws.views = [{ state: 'frozen', xSplit: 4, ySplit: 2 }];
+    ws.pageSetup.orientation = 'landscape';
+    ws.pageSetup.fitToPage = true;
+    ws.pageSetup.fitToWidth = 1;
+
+    var buffer = await workbook.xlsx.writeBuffer();
+    var blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'rekap_kehadiran_' + (selectedClass ? selectedClass + '_' : '') + bulan + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    window.showToast('success', 'File rekap Excel berhasil diunduh.', 'Unduh Berhasil');
+  };
+
   window.cetakLaporan = function () { window.print(); };
 
-  window.exportLaporanCSV = function (tipe) {
+  window.exportLaporanCSV = async function (tipe) {
     var lines = [];
     function csvRow(arr) {
       return arr.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
@@ -1148,25 +1461,239 @@
         var g = r.guru || {};
         lines.push(csvRow([r.tanggal, g.nip, g.nama, g.jabatan, r.jadwal_nama || '', r.waktu_masuk || '', r.waktu_pulang || '', r.jarak_masuk || '', r.status, r.keterangan || '']));
       });
-    } else {
-      var s1 = document.getElementById('lapSiswaDari').value || todayISO();
-      var s2 = document.getElementById('lapSiswaSampai').value || todayISO();
-      var kls = document.getElementById('lapSiswaKelas').value || 'semua_kelas';
-      filename = 'laporan_siswa_' + kls + '_' + s1 + '_sd_' + s2 + '.csv';
-      lines.push(csvRow(['Tanggal', 'NISN', 'Nama Siswa', 'Kelas', 'Jadwal', 'Masuk', 'Pulang', 'Status', 'Keterangan']));
-      cacheLapSiswa.forEach(function (r) {
-        var s = r.siswa || {};
-        lines.push(csvRow([r.tanggal, s.nisn, s.nama, s.kelas, r.jadwal_nama || '', r.waktu_masuk || '', r.waktu_pulang || '', r.status, r.keterangan || '']));
-      });
+      var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      window.showToast('success', 'File ' + filename + ' berhasil diekspor.', 'Ekspor Berhasil');
+      return;
     }
 
-    var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var s1 = document.getElementById('lapSiswaDari').value || todayISO();
+    var s2 = document.getElementById('lapSiswaSampai').value || todayISO();
+    var kls = document.getElementById('lapSiswaKelas').value || 'semua_kelas';
+    filename = 'laporan_siswa_' + kls + '_' + s1 + '_sd_' + s2 + '.xlsx';
+    if (!window.ExcelJS) {
+      window.showToast('error', 'Pustaka Excel belum termuat. Periksa koneksi internet lalu coba lagi.', 'Ekspor Gagal');
+      return;
+    }
+    if (!cacheLapSiswa.length) {
+      window.showToast('error', 'Tidak ada data hasil scan pada periode ini.', 'Ekspor Gagal');
+      return;
+    }
+
+    var selectedClass = document.getElementById('lapSiswaKelas').value;
+    var allStudentsQuery = sb.from('siswa').select('id, nisn, nama, kelas').order('nama', { ascending: true });
+    if (selectedClass) allStudentsQuery = allStudentsQuery.eq('kelas', selectedClass);
+    var allStudentsRes = await allStudentsQuery;
+    if (allStudentsRes.error) throw allStudentsRes.error;
+    var allStudents = (allStudentsRes.data || []).map(function (s) {
+      return {
+        key: String(s.nisn || s.nama || s.id || ''),
+        name: s.nama || '',
+        kelas: s.kelas || '',
+        nisn: s.nisn || ''
+      };
+    }).filter(function (s) { return s.key; });
+    if (!allStudents.length) {
+      var fallbackStudents = {};
+      cacheLapSiswa.forEach(function (r) {
+        var s = r.siswa || {};
+        var key = studentKey(r);
+        if (key) fallbackStudents[key] = { key: key, name: s.nama || '', kelas: s.kelas || '', nisn: s.nisn || '' };
+      });
+      allStudents = Object.keys(fallbackStudents).map(function (key) { return fallbackStudents[key]; });
+    }
+    allStudents.sort(function (a, b) {
+      var classCompare = String(a.kelas || '').localeCompare(String(b.kelas || ''), undefined, { numeric: true, sensitivity: 'base' });
+      if (classCompare !== 0) return classCompare;
+      return String(a.name || '').localeCompare(String(b.name || ''), 'id', { sensitivity: 'base' });
+    });
+    var studentClassByKey = {};
+    allStudents.forEach(function (s) { studentClassByKey[s.key] = s.kelas || ''; });
+
+    var workbook = new ExcelJS.Workbook();
+    workbook.creator = 'Absen Smart';
+    workbook.created = new Date();
+
+    var statusCode = function (r) {
+      var text = ((r.status || '') + ' ' + (r.keterangan || '')).toLowerCase();
+      if (text.indexOf('sakit') !== -1) return 'S';
+      if (text.indexOf('izin') !== -1) return 'I';
+      if (text.indexOf('alpa') !== -1 || text.indexOf('alpha') !== -1) return 'A';
+      if (text.indexOf('hadir') !== -1 || text.indexOf('terlambat') !== -1) return 'H';
+      return '';
+    };
+    var studentKey = function (r) {
+      var s = r.siswa || {};
+      return String(s.nisn || s.nama || r.siswa_id || '');
+    };
+    var timeMinutes = function (value) {
+      var parts = String(value || '').trim().split(':');
+      if (parts.length < 2) return null;
+      var minutes = Number(parts[0]) * 60 + Number(parts[1]);
+      return isFinite(minutes) ? minutes : null;
+    };
+    var threshold = timeMinutes(document.getElementById('lapSiswaPagi').value || '07:00');
+    if (threshold == null) threshold = 420;
+
+    var thin = { style: 'thin', color: { argb: 'FF64748B' } };
+    var border = { top: thin, left: thin, bottom: thin, right: thin };
+    var headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+    var fills = {
+      H: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF86EFAC' } },
+      S: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFDE047' } },
+      I: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF93C5FD' } },
+      A: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFCA5A5' } }
+    };
+
+    var detail = workbook.addWorksheet('Data Hasil');
+    detail.addRow(['Tanggal', 'NISN', 'Nama Siswa', 'Kelas', 'Jadwal', 'Masuk', 'Pulang', 'Status', 'Keterangan']);
+    detail.getRow(1).eachCell(function (cell) {
+      cell.fill = headerFill; cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }; cell.border = border;
+    });
+    cacheLapSiswa.forEach(function (r) {
+      var s = r.siswa || {};
+      detail.addRow([r.tanggal, s.nisn || '', s.nama || '', s.kelas || '', r.jadwal_nama || '', r.waktu_masuk || '', r.waktu_pulang || '', r.status || '', r.keterangan || '']);
+    });
+    detail.views = [{ state: 'frozen', ySplit: 1 }];
+    detail.autoFilter = { from: 'A1', to: 'I' + Math.max(1, detail.rowCount) };
+    [12, 16, 24, 12, 18, 12, 12, 16, 28].forEach(function (w, i) { detail.getColumn(i + 1).width = w; });
+
+    var years = {};
+    cacheLapSiswa.forEach(function (r) {
+      var year = String(r.tanggal || '').slice(0, 4);
+      if (/^\d{4}$/.test(year)) years[year] = true;
+    });
+    var monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    Object.keys(years).sort().forEach(function (year) {
+      var yearRows = cacheLapSiswa.filter(function (r) { return String(r.tanggal || '').slice(0, 4) === year; });
+      var studentList = allStudents.slice().sort(function (a, b) {
+        var classCompare = String(a.kelas || '').localeCompare(String(b.kelas || ''), undefined, { numeric: true, sensitivity: 'base' });
+        if (classCompare !== 0) return classCompare;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'id', { sensitivity: 'base' });
+      });
+
+      for (var month = 1; month <= 12; month++) {
+        var ym = year + '-' + String(month).padStart(2, '0');
+        var rows = yearRows.filter(function (r) { return String(r.tanggal || '').slice(0, 7) === ym; });
+        var ws = workbook.addWorksheet(monthNames[month - 1] + ' ' + year);
+        ws.mergeCells('E1:AI1'); ws.getCell('E1').value = 'Tanggal';
+        ws.mergeCells('AJ1:AN1'); ws.getCell('AJ1').value = 'Ringkasan';
+        ws.getCell('E1').alignment = ws.getCell('AJ1').alignment = { horizontal: 'center', vertical: 'middle' };
+        ws.getCell('E1').fill = ws.getCell('AJ1').fill = headerFill;
+        ws.getCell('E1').font = ws.getCell('AJ1').font = { bold: true, color: { argb: 'FFFFFFFF' } };
+
+        ws.getCell('A2').value = 'No.';
+        ws.getCell('B2').value = 'Nama';
+        ws.getCell('C2').value = 'NISN';
+        ws.getCell('D2').value = 'Kelas';
+        for (var d = 1; d <= 31; d++) ws.getCell(2, 4 + d).value = d;
+        var thresholdText = document.getElementById('lapSiswaPagi').value || '07:00';
+        ['H', 'S', 'I', 'A', '< ' + thresholdText].forEach(function (v, i) { ws.getCell(2, 36 + i).value = v; });
+        ws.getRow(2).eachCell(function (cell) {
+          cell.fill = headerFill; cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 9 }; cell.border = border;
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        });
+
+        var perStudentDay = {};
+        rows.forEach(function (r) {
+          var key = studentKey(r);
+          var day = Number(String(r.tanggal).slice(8, 10));
+          if (!perStudentDay[key]) perStudentDay[key] = {};
+          var code = statusCode(r);
+          if (code && (!perStudentDay[key][day] || code === 'H')) perStudentDay[key][day] = code;
+        });
+
+        studentList.forEach(function (st, idx) {
+          var rowNum = idx + 3;
+          ws.getCell(rowNum, 1).value = idx + 1;
+          ws.getCell(rowNum, 2).value = st.name;
+          ws.getCell(rowNum, 3).value = String(st.nisn);
+          ws.getCell(rowNum, 4).value = st.kelas;
+          for (var day = 1; day <= 31; day++) {
+            var code = (perStudentDay[st.key] || {})[day] || '';
+            var cell = ws.getCell(rowNum, 4 + day);
+            cell.value = code;
+            cell.border = border;
+            cell.alignment = { horizontal: 'center', vertical: 'middle' };
+            if (fills[code]) cell.fill = fills[code];
+          }
+          var counts = { H: 0, S: 0, I: 0, A: 0 };
+          Object.keys(perStudentDay[st.key] || {}).forEach(function (dayKey) {
+            var code = perStudentDay[st.key][dayKey];
+            counts[code] = (counts[code] || 0) + 1;
+          });
+          ['H', 'S', 'I', 'A'].forEach(function (code, i) { ws.getCell(rowNum, 36 + i).value = counts[code] || 0; });
+          var earlyDays = {};
+          rows.forEach(function (r) {
+            if (studentKey(r) === st.key && statusCode(r) === 'H') {
+              var minutes = timeMinutes(r.waktu_masuk);
+              if (minutes != null && minutes < threshold) earlyDays[String(r.tanggal).slice(8, 10)] = true;
+            }
+          });
+          ws.getCell(rowNum, 40).value = Object.keys(earlyDays).length;
+          for (var c = 1; c <= 40; c++) {
+            ws.getCell(rowNum, c).border = border;
+            ws.getCell(rowNum, c).alignment = ws.getCell(rowNum, c).alignment || { vertical: 'middle' };
+          }
+        });
+
+        var classes = [];
+        studentList.forEach(function (st) {
+          var className = String(st.kelas || '');
+          if (className && classes.indexOf(className) === -1) classes.push(className);
+        });
+        classes.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); });
+        var bottom = studentList.length + 3;
+        classes.forEach(function (className, classIndex) {
+          var totalRow = bottom + classIndex;
+          ws.mergeCells(totalRow, 1, totalRow, 3);
+          ws.getCell(totalRow, 1).value = 'Jumlah Total H - ' + className;
+          ws.getCell(totalRow, 4).value = className;
+          for (var mergeCol = 1; mergeCol <= 4; mergeCol++) {
+            ws.getCell(totalRow, mergeCol).border = border;
+          }
+          for (var day2 = 1; day2 <= 31; day2++) {
+            var attendingStudents = {};
+            rows.forEach(function (r) {
+              var key = studentKey(r);
+              var s = r.siswa || {};
+              var isClass = String(s.kelas || studentClassByKey[key] || '') === className;
+              if (isClass && Number(String(r.tanggal).slice(8, 10)) === day2 && statusCode(r) === 'H') {
+                attendingStudents[studentKey(r)] = true;
+              }
+            });
+            ws.getCell(totalRow, 4 + day2).value = Object.keys(attendingStudents).length;
+          }
+          ws.getRow(totalRow).eachCell(function (cell) {
+            cell.border = border; cell.font = { bold: true }; cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          });
+        });
+        ws.getColumn(1).width = 6; ws.getColumn(2).width = 24; ws.getColumn(3).width = 12; ws.getColumn(4).width = 16;
+        for (var dc = 5; dc <= 35; dc++) ws.getColumn(dc).width = 4;
+        for (var sc = 36; sc <= 40; sc++) ws.getColumn(sc).width = 11;
+        ws.views = [{ state: 'frozen', xSplit: 4, ySplit: 2 }];
+        ws.pageSetup.orientation = 'landscape';
+        ws.pageSetup.fitToPage = true;
+        ws.pageSetup.fitToWidth = 1;
+      }
+    });
+
+    var buffer = await workbook.xlsx.writeBuffer();
+    var blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = filename;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     window.showToast('success', 'File ' + filename + ' berhasil diekspor.', 'Ekspor Berhasil');
   };
 
@@ -1894,6 +2421,15 @@
         inp.value = '';
         inp.focus();
       }
+    });
+
+    document.querySelectorAll('input[name="statusScanSiswa"]').forEach(function (checkbox) {
+      checkbox.addEventListener('change', function () {
+        if (!this.checked) return;
+        document.querySelectorAll('input[name="statusScanSiswa"]').forEach(function (other) {
+          if (other !== checkbox) other.checked = false;
+        });
+      });
     });
 
     document.getElementById('chkDinasLuar').addEventListener('change', function () {

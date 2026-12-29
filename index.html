@@ -1,1293 +1,1904 @@
-<!DOCTYPE html>
-<html lang="id" data-theme="light">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Absen Smart v2.0 — Mode Supabase</title>
-  <link rel="stylesheet" href="assets/style.css">
-  <script>
-    (function(){
-      try {
-        if (localStorage.getItem('absensi_theme') === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
+<!--=========================================================
+     SISTEM BEL DIGITAL - VERSI BLOGGER + SUPABASE
+     Tempel seluruh kode ini di Laman Blogger (Tampilan HTML).
+     JANGAN beralih ke Tampilan Menulis setelah menempel kode.
+     =========================================================-->
+<div id="bel-app-root">
+<style>
+  #bel-app-root {
+    --primary: #00008B;
+    --bg-light: #f4f6f9;
+    --border-color: #e0e0e0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+    background-color: var(--bg-light);
+    color: #333;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    line-height: 1.4;
+  }
+
+  #bel-app-root *,
+  #bel-app-root *::before,
+  #bel-app-root *::after {
+    box-sizing: border-box;
+  }
+
+  /* Fullscreen Mode khusus kontainer aplikasi (aman untuk Blogger) */
+  #bel-app-root.app-fullscreen-mode {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    padding: 15px 25px !important;
+    border-radius: 0 !important;
+    z-index: 2147483647 !important;
+    background-color: #f4f6f9 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  #bel-app-root.app-fullscreen-mode .header-container {
+    max-width: 1280px !important;
+  }
+
+  #bel-app-root.app-fullscreen-mode .main-box {
+    width: 100% !important;
+    max-width: 1280px !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15) !important;
+    margin: 0 auto !important;
+  }
+
+  #bel-app-root.app-fullscreen-mode .table-scroll {
+    max-height: calc(100vh - 220px) !important;
+    overflow-y: auto !important;
+  }
+
+  #bel-app-root .header-container {
+    position: relative;
+    text-align: center;
+    max-width: 1120px;
+    margin: 0 auto 15px auto;
+    padding-top: 5px;
+  }
+  #bel-app-root .school-name { font-size: 28px; font-weight: bold; color: var(--primary); letter-spacing: 1px; }
+  #bel-app-root .app-title { font-size: 20px; font-weight: 600; color: #333; margin-top: 2px; }
+  #bel-app-root .author { font-size: 13px; color: #666; font-style: italic; margin-top: 4px; }
+
+  #bel-app-root .auth-header-bar {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  #bel-app-root .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: none;
+    background: #2980b9;
+    color: white;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    padding: 0;
+  }
+  #bel-app-root .icon-btn:hover {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+
+  #bel-app-root .audio-status-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.25s ease;
+    user-select: none;
+  }
+  #bel-app-root .audio-status-pill.ready {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-color: #a5d6a7;
+  }
+  #bel-app-root .audio-status-pill.locked {
+    background: #fff3e0;
+    color: #e65100;
+    border-color: #ffcc80;
+    animation: belPulseWarning 2s infinite;
+  }
+  #bel-app-root .audio-status-pill.muted {
+    background: #eceff1;
+    color: #546e7a;
+    border-color: #cfd8dc;
+  }
+
+  @keyframes belPulseWarning {
+    0% { box-shadow: 0 0 0 0 rgba(230, 81, 0, 0.35); }
+    70% { box-shadow: 0 0 0 6px rgba(230, 81, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(230, 81, 0, 0); }
+  }
+
+  #bel-app-root .user-badge {
+    font-size: 12px;
+    font-weight: 600;
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #a5d6a7;
+    display: none;
+  }
+
+  #bel-app-root .topbar {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 5px 0 15px 0;
+    background: #fff;
+    display: inline-block;
+    padding: 6px 22px;
+    border-radius: 30px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    color: #333;
+  }
+
+  #bel-app-root .topbar-wrapper { text-align: center; }
+
+  #bel-app-root .tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 15px; flex-wrap: wrap; }
+  #bel-app-root .mode-selector {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto 12px;
+    padding: 8px 12px 12px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background:
+      linear-gradient(135deg, #f8fbff 0%, #edf8f5 100%) padding-box,
+      linear-gradient(110deg, #2980b9 0%, #16a085 52%, #8e44ad 100%) border-box;
+    box-shadow: 0 3px 10px rgba(41, 128, 185, 0.12);
+  }
+  #bel-app-root .mode-selector legend {
+    padding: 0 8px;
+    background: #f8fbff;
+    border-radius: 3px;
+    color: #24536a;
+    font-size: 13px;
+    font-weight: 600;
+    width: auto;
+    border: none;
+    margin-bottom: 0;
+  }
+  #bel-app-root .mode-tabs { margin-bottom: 0; }
+  #bel-app-root .mode-tab { background: #9aa3ab; }
+  #bel-app-root .mode-tab.active {
+    background: linear-gradient(135deg, #2980b9 0%, #16a085 100%);
+    color: #fff;
+    opacity: 1;
+  }
+  #bel-app-root .tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    font-weight: 600;
+    opacity: 0.75;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    font-size: 14px;
+    user-select: none;
+  }
+  #bel-app-root .tab:hover { opacity: 0.9; transform: translateY(-1px); }
+  #bel-app-root .tab.active { opacity: 1; border: 2px solid #000; font-weight: bold; transform: scale(1.03); }
+
+  #bel-app-root .Ahad { background: #3498db; }
+  #bel-app-root .Senin { background: #2980b9; }
+  #bel-app-root .Selasa { background: #e67e22; }
+  #bel-app-root .Rabu { background: #8e44ad; }
+  #bel-app-root .Kamis { background: #16a085; }
+  #bel-app-root .Jumat { background: #c0392b; }
+  #bel-app-root .Sabtu { background: #27ae60; }
+
+  #bel-app-root .layout { display: flex; justify-content: center; width: 100%; max-width: 100%; }
+
+  #bel-app-root .main-box {
+    background: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 18px;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  }
+
+  #bel-app-root .table-scroll {
+    width: 100%;
+    max-height: 480px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+  }
+
+  #bel-app-root .table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin: 0;
+    background: #fff;
+  }
+  #bel-app-root .table th,
+  #bel-app-root .table td {
+    border: 1px solid var(--border-color);
+    padding: 8px 4px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 13px;
+    color: #333;
+  }
+  #bel-app-root .table th { background: #f8f9fa; font-weight: 600; color: #444; }
+
+  #bel-app-root .toggle {
+    width: 40px;
+    max-width: 100%;
+    height: 20px;
+    border-radius: 20px;
+    background: #ccc;
+    margin: auto;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.25s ease;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+  }
+  #bel-app-root .toggle.active { background: #2ecc71; border: 0; transform: none; }
+  #bel-app-root .toggle::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    transform: translateY(-50%);
+    transition: left 0.25s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  #bel-app-root .toggle.active::after { left: calc(100% - 17px); }
+
+  #bel-app-root .btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+    line-height: 1.3;
+  }
+  #bel-app-root .btn:hover { opacity: 0.88; }
+  #bel-app-root .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  #bel-app-root .btn-sm {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    border-radius: 5px !important;
+  }
+
+  #bel-app-root .login-btn { background: #2980b9; }
+  #bel-app-root .logout-btn { background: #c0392b; }
+  #bel-app-root .add-btn { background: #27ae60; }
+  #bel-app-root .delete-btn { background: #e74c3c; }
+  #bel-app-root .save-btn { background: #34495e; }
+
+  #bel-app-root .btn-move {
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 11px;
+    cursor: pointer;
+    color: #333;
+  }
+  #bel-app-root .btn-move:hover:not(:disabled) { background: #e0e0e0; }
+  #bel-app-root .btn-move:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  #bel-app-root .file-name {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    padding: 0 6px !important;
+  }
+
+  #bel-app-root .control-bar {
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #bel-app-root .dropdown-open {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    pointer-events: auto !important;
+  }
+
+  #bel-app-root .table th:nth-child(1), #bel-app-root .table td:nth-child(1){ width: 4%; }
+  #bel-app-root .table th:nth-child(2), #bel-app-root .table td:nth-child(2){ width: 5%; }
+  #bel-app-root .table th:nth-child(3), #bel-app-root .table td:nth-child(3){ width: 8%; }
+  #bel-app-root .table th:nth-child(4), #bel-app-root .table td:nth-child(4){ width: 14%; }
+  #bel-app-root .table th:nth-child(5), #bel-app-root .table td:nth-child(5){ width: 19%; }
+  #bel-app-root .table th:nth-child(6), #bel-app-root .table td:nth-child(6){ width: 24%; }
+  #bel-app-root .table th:nth-child(7), #bel-app-root .table td:nth-child(7){ width: 18%; }
+  #bel-app-root .table th:nth-child(8), #bel-app-root .table td:nth-child(8){ width: 8%; }
+
+  #bel-app-root .table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #f1f3f5;
+  }
+
+  #bel-app-root input[type="text"],
+  #bel-app-root input[type="email"],
+  #bel-app-root input[type="password"],
+  #bel-app-root input[type="time"],
+  #bel-app-root input[type="search"] {
+    width: 94%;
+    padding: 5px 7px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 13px;
+    background: #fff;
+    color: #333;
+  }
+
+  #bel-app-root input:disabled {
+    background-color: #f2f2f2;
+    cursor: not-allowed;
+    border-color: #ddd;
+    color: #666;
+  }
+
+  #bel-app-root .audio-type-btn {
+    font-size: 11px;
+    padding: 4px 7px;
+    border: 1px solid #bdc3c7;
+    background: #ecf0f1;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #333;
+  }
+  #bel-app-root .audio-type-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  #bel-app-root .audio-type-btn.active-type {
+    background: #34495e;
+    color: white;
+    border-color: #34495e;
+  }
+
+  /* Modals */
+  #bel-app-root .modal-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2147483647;
+  }
+  #bel-app-root .modal {
+    background: white;
+    padding: 24px;
+    border-radius: 10px;
+    width: 400px;
+    max-width: 92%;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+    color: #333;
+    text-align: left;
+  }
+
+  #bel-app-root .form-group { margin-bottom: 15px; }
+  #bel-app-root .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #444; }
+  #bel-app-root .form-group input { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; }
+  #bel-app-root .error-message { color: #e74c3c; font-size: 12px; margin-top: 5px; display: none; }
+
+  #bel_syncStatus {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #2c3e50;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 2147483647;
+  }
+
+  #bel-app-root .activation-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483646;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.72);
+  }
+
+  #bel-app-root .activation-gate[hidden] {
+    display: none;
+  }
+
+  #bel-app-root .activation-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 28px 24px;
+    border-radius: 14px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+  }
+
+  #bel-app-root .activation-card h2 {
+    margin: 0 0 10px;
+    color: #c0392b;
+    font-size: 22px;
+  }
+
+  #bel-app-root .activation-card p {
+    margin: 0 0 20px;
+    color: #555;
+    line-height: 1.5;
+  }
+
+  #bel-app-root .activation-button {
+    width: 100%;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #16a085;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #bel-app-root .activation-button:hover {
+    background: #138a72;
+  }
+
+  @media (max-width: 768px) {
+    #bel-app-root { padding: 10px; }
+    #bel-app-root .auth-header-bar {
+      position: static;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    #bel-app-root .school-name { font-size: 22px; }
+    #bel-app-root .app-title { font-size: 17px; }
+  }
+</style>
+
+<div aria-labelledby="bel_activationTitle" aria-modal="true" class="activation-gate" id="bel_activationGate" role="dialog">
+  <div class="activation-card">
+    <h2 id="bel_activationTitle"><div class="separator" style="clear: both; text-align: center;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgciQoqmytvRS3vx84S8RsaEjDBADn56gGmUSj4J9YLK-nKyWVKxDmZQOKJQp6OTrulR2pX9p7gX0LgCCVewtvQqItLFGXEuHwmbCO7z6jbLI1VXDO_7NE59CHlBLSC24hMyS-AeefcMMAp9Bv_neIpbdXb8aNhVhBpwQGgckUVjgasv2AR2TvEm4UWZuS6/s1600/Gemini_Generated_Image_2h69h32h69h32h69.jpeg" style="margin-left: 1em; margin-right: 1em;"><img alt="" data-original-height="756" data-original-width="1344" height="180" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgciQoqmytvRS3vx84S8RsaEjDBADn56gGmUSj4J9YLK-nKyWVKxDmZQOKJQp6OTrulR2pX9p7gX0LgCCVewtvQqItLFGXEuHwmbCO7z6jbLI1VXDO_7NE59CHlBLSC24hMyS-AeefcMMAp9Bv_neIpbdXb8aNhVhBpwQGgckUVjgasv2AR2TvEm4UWZuS6/s1600/Gemini_Generated_Image_2h69h32h69h32h69.jpeg" width="320" /></a></div></h2><h2 id="bel_activationTitle">Bel Belum Berjalan</h2>
+    <p>Tekan tombol di bawah untuk mengaktifkan bel dan membuka halaman bel.</p>
+    <button class="activation-button" id="bel_activateBellButton" onclick="BelApp.activateBellPage()" type="button">AKTIFKAN</button>
+  </div>
+</div>
+
+<div id="bel_syncStatus">Menyimpan...</div>
+
+<div class="header-container">
+  <div class="auth-header-bar">
+    <span class="audio-status-pill locked" id="bel_audioStatusPill" onclick="BelApp.forceUnlockAudio()" title="Klik untuk memastikan suara otomatis aktif">
+      🔊 Menyiapkan Audio...
+    </span>
+    <button aria-label="Bisukan audio" class="icon-btn" id="bel_btnMute" onclick="BelApp.toggleMute()" title="Bisukan audio" type="button">
+      <svg fill="none" height="20" id="bel_muteIconSvg" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke="currentColor" viewbox="0 0 24 24" width="20">
+        <path d="M11 5 6 9H3v6h3l5 4z">
+        <path d="M15.5 8.5a5 5 0 0 1 0 7">
+        <path d="M19 5a10 10 0 0 1 0 14">
+      </path></path></path></svg>
+    </button>
+    <button class="icon-btn" id="bel_btnFullscreenHeader" onclick="BelApp.toggleFullscreen()" title="Layar Penuh" type="button">
+      <svg fill="none" height="20" id="bel_fullscreenIconSvg" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" stroke="currentColor" viewbox="0 0 24 24" width="20">
+        <path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4">
+      </path></svg>
+    </button>
+
+    <span class="user-badge" id="bel_userBadge">🔑 Admin</span>
+    <button class="btn login-btn" id="bel_btnLogin" onclick="BelApp.openLoginModal()" type="button">🔑 Login</button>
+    <button class="btn logout-btn" id="bel_btnLogout" onclick="BelApp.logout()" style="display: none;" type="button">Logout</button>
+  </div>
+
+  <div class="school-name">SMP NEGERI 1 WANASABA</div>
+  <div class="app-title">SISTEM BEL DIGITAL</div>
+  <div class="author">shohibul_ahsan @2026</div>
+</div>
+
+<div class="topbar-wrapper">
+  <div class="topbar" id="bel_datetime">Memuat waktu...</div>
+</div>
+
+<fieldset class="mode-selector">
+  <legend>PILIH MODE</legend>
+  <div aria-label="Mode pembelajaran" class="tabs mode-tabs" id="bel_modeTabs"></div>
+</fieldset>
+<div class="tabs" id="bel_tabs"></div>
+
+<div class="layout">
+  <div class="main-box" id="bel_mainBox">
+    <div class="control-bar">
+      <div style="align-items: center; display: flex; flex-wrap: wrap; gap: 8px;">
+        <button class="btn btn-sm save-btn edit-protected" id="bel_statusBtn" onclick="BelApp.toggleStatusButton()" type="button">Non Aktif Status</button>
+        <button class="btn add-btn edit-protected" onclick="BelApp.addItem()" type="button">Tambah Baris</button>
+        <button class="btn delete-btn edit-protected" onclick="BelApp.deleteSelected()" type="button">Hapus Terpilih</button>
+
+        <div style="display: inline-block; position: relative;">
+          <button class="btn edit-protected" id="bel_copyDropdownBtn" onclick="BelApp.toggleDropdown()" style="background: rgb(22, 160, 133);" type="button">Copy Setting dari</button>
+          <div id="bel_copyDropdown" style="background: rgb(255, 255, 255); border-radius: 8px; border: 1px solid rgb(204, 204, 204); box-shadow: rgba(0, 0, 0, 0.15) 0px 8px 20px; margin-top: 5px; min-width: 120px; opacity: 0; pointer-events: none; position: absolute; transform: translateY(-10px); transition: 0.25s; z-index: 1000;"></div>
+        </div>
+      </div>
+
+      <div style="align-items: center; display: flex; flex-wrap: wrap; gap: 8px;">
+        <button class="btn" onclick="BelApp.backup()" style="background: rgb(41, 128, 185);" type="button">Backup Jadwal</button>
+        <button class="btn edit-protected" onclick="document.getElementById('bel_restoreInput').click()" style="background: rgb(142, 68, 173);" type="button">Restore Jadwal</button>
+        <input accept=".json" id="bel_restoreInput" onchange="BelApp.restore(event)" style="display: none;" type="file" />
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="table" id="bel_table">
+        <thead>
+          <tr>
+            <th><input class="edit-protected-input" id="bel_checkAll" onchange="BelApp.toggleAll(this)" type="checkbox" /></th>
+            <th>No</th>
+            <th>Status</th>
+            <th>Jam</th>
+            <th>Nama Bel</th>
+            <th>Sumber Nada / File</th>
+            <th>Keterangan File</th>
+            <th>Urutan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="8" style="padding: 20px;">Memuat data jadwal dari Supabase...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!--Modal Login Admin (Supabase Auth)-->
+<div class="modal-bg" id="bel_loginModal">
+  <div class="modal">
+    <h3 style="color: var(--primary); margin-bottom: 15px; margin-top: 0px;">Login Pengeditan Admin</h3>
+    <form onsubmit="BelApp.handleLogin(event)">
+      <div class="form-group">
+        <label>Email Admin</label>
+        <input autocomplete="username" id="bel_email" placeholder="contoh: admin@sekolah.sch.id" required="" type="email" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input autocomplete="current-password" id="bel_password" required="" type="password" />
+      </div>
+      <div class="error-message" id="bel_loginError">Email atau Password salah!</div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px;">
+        <button class="btn" onclick="BelApp.closeLoginModal()" style="background: rgb(127, 140, 141);" type="button">Batal</button>
+        <button class="btn login-btn" id="bel_loginSubmitBtn" type="submit">Masuk</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!--Modal Pilih Nada Tersimpan (Supabase Storage)-->
+<div class="modal-bg" id="bel_audioPickerModal">
+  <div class="modal">
+    <h3 style="color: var(--primary); margin-top: 0px;">Pilih Nada Tersimpan</h3>
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;">
+      <select id="bel_audioFolderSelect" onchange="BelApp.filterAudioLibrary()" style="background: rgb(255, 255, 255); border-radius: 4px; border: 1px solid rgb(204, 204, 204); color: #333333; padding: 6px; width: 100%;">
+        <option value="">Folder utama (audio-bel)</option>
+      </select>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
+        <button class="btn add-btn" onclick="BelApp.createAudioFolder()" type="button">Buat Folder</button>
+        <button class="btn delete-btn" disabled="" id="bel_deleteAudioFolderButton" onclick="BelApp.confirmDeleteAudioFolder()" type="button">Delete Folder</button>
+        <button class="btn login-btn" id="bel_uploadAudioButton" onclick="BelApp.uploadAudioFile()" type="button">Upload</button>
+      </div>
+    </div>
+    <input autocomplete="off" id="bel_audioSearch" oninput="BelApp.filterAudioLibrary()" style="margin-bottom: 10px; width: 100%;" type="search" />
+    <div aria-live="polite" id="bel_audioLibraryList" style="margin-bottom: 15px; max-height: 55vh; overflow-y: auto;"></div>
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <button class="btn" onclick="BelApp.closeAudioPicker()" style="background: rgb(127, 140, 141);" type="button">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!--Modal Konfirmasi Hapus Nada / Folder-->
+<div class="modal-bg" id="bel_confirmDeleteModal">
+  <div class="modal">
+    <h3 style="color: #e74c3c; margin-top: 0px;">Konfirmasi Hapus</h3>
+    <p id="bel_confirmDeleteText" style="color: #444444; font-size: 14px; margin-bottom: 20px;"></p>
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <button class="btn" id="bel_confirmDeleteCancelButton" onclick="BelApp.closeConfirmDelete()" style="background: rgb(127, 140, 141);" type="button">Batal</button>
+      <button class="btn delete-btn" id="bel_confirmDeleteBtn" type="button">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<audio id="bel_player" playsinline="" preload="auto"></audio>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  // =========================================================
+  // KONFIGURASI SUPABASE (WAJIB DIGANTI DENGAN MILIK ANDA)
+  // =========================================================
+  const SUPABASE_URL = "https://gtwpfvfmzatzfqqocqid.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_st1lPY2EmLtKO8ta6rri_g_TgT51yeB";
+  const AUDIO_BUCKET = "audio-bel";
+  const SCHEDULE_TABLE = "bel_schedules";
+  const SCHEDULE_ROW_ID = "main";
+  const FOLDER_KEEP_FILE = ".keep";
+
+  const isConfigured =
+    SUPABASE_URL &&
+    !SUPABASE_URL.includes("PROJECT_ID_ANDA") &&
+    SUPABASE_ANON_KEY &&
+    !SUPABASE_ANON_KEY.includes("MASUKKAN_ANON_KEY");
+
+  const sb = (window.supabase && isConfigured)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  const days = ["Ahad","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const modes = ["Pembelajaran Reguler","Pembelajaran Khusus","Ramadhan","SUMATIF"];
+  const DEFAULT_MODE = modes[0];
+  const MODE_SCHEDULES_KEY = "__modeSchedules";
+  const ACTIVE_MODE_KEY = "__activeMode";
+
+  let data = {};
+  let modeSchedules = {};
+  let currentMode = modes.includes(localStorage.getItem("scheduleMode"))
+    ? localStorage.getItem("scheduleMode")
+    : DEFAULT_MODE;
+  let currentDay = "Ahad";
+  let lastPlayedKey = "";
+  let lastAutoplayWarningKey = "";
+  let manualOverride = false;
+  let lastManualTime = 0;
+  let saveTimeout = null;
+  let activeItemForAudio = null;
+  let audioUnlocked = false;
+  let bellActivated = false;
+  let sharedAudioCtx = null;
+  let isMuted = localStorage.getItem("audioMuted") === "true";
+  let isLoggedIn = false;
+  let currentUserEmail = "";
+
+  const $ = (id) => document.getElementById(id);
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function showToast(message, duration = 2500) {
+    const syncLabel = $("bel_syncStatus");
+    if (!syncLabel) return;
+    syncLabel.innerText = message;
+    syncLabel.style.opacity = "1";
+    clearTimeout(syncLabel._toastTimer);
+    syncLabel._toastTimer = setTimeout(() => {
+      syncLabel.style.opacity = "0";
+    }, duration);
+  }
+
+  function updateAudioStatusIndicator() {
+    const pill = $("bel_audioStatusPill");
+    if (!pill) return;
+
+    if (isMuted) {
+      pill.className = "audio-status-pill muted";
+      pill.innerText = "🔇 Audio Dibisukan";
+      pill.title = "Audio sedang dibisukan. Klik tombol speaker untuk mengaktifkan.";
+    } else if (audioUnlocked) {
+      pill.className = "audio-status-pill ready";
+      pill.innerText = "🔊 Autoplay Aktif";
+      pill.title = "Sistem audio siap membunyikan bel secara otomatis.";
+    } else {
+      pill.className = "audio-status-pill locked";
+      pill.innerText = "🔔 Klik di Mana Saja Aktifkan Bel";
+      pill.title = "Browser memerlukan 1 klik/sentuhan di halaman agar bel berbunyi otomatis.";
+    }
+  }
+
+  function attemptAutoplayUnlock(isUserGesture = false) {
+    const p = $("bel_player");
+    if (!p) return Promise.resolve(false);
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
+        if (sharedAudioCtx.state === "running") {
+          const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
+          const source = sharedAudioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(sharedAudioCtx.destination);
+          source.start(0);
         }
-      } catch(e){}
-    })();
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <script src="assets/qrcode-offline.js"></script>
-  <script src="config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-</head>
-<body>
+      }
+    } catch (e) {}
 
-  <!-- ==================== FLOATING TOAST CONTAINER ==================== -->
-  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+    if (audioUnlocked || (!p.paused && p.dataset.currentFile)) {
+      audioUnlocked = true;
+      updateAudioStatusIndicator();
+      return Promise.resolve(true);
+    }
 
-  <!-- ==================== SCREEN 0: SETUP KONEKSI SUPABASE ==================== -->
-  <div id="screen-setup" class="login-page hidden">
-    <div class="login-shell" style="max-width:540px; grid-template-columns:1fr;">
-      <div class="login-form-panel">
-        <div style="text-align:center; margin-bottom:20px;">
-          <div class="brand-logo" style="margin:0 auto 12px; width:48px; height:48px; border-radius:14px;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    const silentWav = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+    const prevMuted = isMuted;
+    p.muted = true;
+    p.src = silentWav;
+
+    const playPromise = p.play();
+    if (playPromise !== undefined) {
+      return playPromise.then(() => {
+        p.pause();
+        p.currentTime = 0;
+        p.removeAttribute("src");
+        p.load();
+        p.muted = prevMuted;
+        audioUnlocked = true;
+        updateAudioStatusIndicator();
+        if (isUserGesture) showToast("🔊 Sistem Bel Otomatis Aktif & Siap!", 2000);
+        return true;
+      }).catch(() => {
+        p.muted = prevMuted;
+        audioUnlocked = false;
+        updateAudioStatusIndicator();
+        return false;
+      });
+    }
+
+    return Promise.resolve(false);
+  }
+
+  function forceUnlockAudio() {
+    if (isMuted) toggleMute();
+    attemptAutoplayUnlock(true).then(unlocked => {
+      if (unlocked) {
+        try {
+          if (sharedAudioCtx && sharedAudioCtx.state === "running") {
+            const osc = sharedAudioCtx.createOscillator();
+            const gain = sharedAudioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, sharedAudioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, sharedAudioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, sharedAudioCtx.currentTime + 0.25);
+            osc.connect(gain);
+            gain.connect(sharedAudioCtx.destination);
+            osc.start();
+            osc.stop(sharedAudioCtx.currentTime + 0.25);
+          }
+        } catch (e) {}
+      }
+    });
+  }
+
+  function activateBellPage() {
+    bellActivated = true;
+    $("bel_activationGate").hidden = true;
+    forceUnlockAudio();
+  }
+
+  ["pointerdown", "touchstart", "click", "keydown", "scroll"].forEach(evt => {
+    document.addEventListener(evt, () => {
+      if (!audioUnlocked) attemptAutoplayUnlock(false);
+    }, { passive: true });
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !audioUnlocked) attemptAutoplayUnlock(false);
+  });
+
+  // Memuat sesi login & data jadwal dari Supabase
+  async function boot() {
+    currentDay = localStorage.getItem("currentDay") || days[new Date().getDay()];
+    attemptAutoplayUnlock(false);
+
+    if (!sb) {
+      const tbody = document.querySelector("#bel_table tbody");
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="8" style="padding:20px; color:#c0392b; font-weight:600;">Konfigurasi SUPABASE_URL dan SUPABASE_ANON_KEY belum diisi pada kode HTML.</td></tr>';
+      }
+      loadSchedules({});
+      init();
+      return;
+    }
+
+    try {
+      const { data: sessionData } = await sb.auth.getSession();
+      if (sessionData && sessionData.session && sessionData.session.user) {
+        isLoggedIn = true;
+        currentUserEmail = sessionData.session.user.email || "Admin";
+      } else {
+        isLoggedIn = false;
+        currentUserEmail = "";
+      }
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        isLoggedIn = !!(session && session.user);
+        currentUserEmail = session && session.user ? (session.user.email || "Admin") : "";
+        updateAuthUI();
+        render();
+      });
+    } catch (err) {
+      console.error("Gagal memeriksa sesi Supabase:", err);
+    }
+
+    try {
+      const { data: row, error } = await sb
+        .from(SCHEDULE_TABLE)
+        .select("data")
+        .eq("id", SCHEDULE_ROW_ID)
+        .maybeSingle();
+
+      if (error) throw error;
+      loadSchedules(row && row.data ? row.data : {});
+      init();
+      if (!audioUnlocked) attemptAutoplayUnlock(false);
+    } catch (err) {
+      console.error("Gagal memuat data dari Supabase:", err);
+      showToast("Gagal memuat data dari Supabase: " + (err.message || "Cek koneksi/RLS"), 4500);
+      loadSchedules({});
+      init();
+    }
+  }
+
+  function loadSchedules(savedData) {
+    if (savedData && typeof savedData === "object" &&
+        savedData[MODE_SCHEDULES_KEY] && typeof savedData[MODE_SCHEDULES_KEY] === "object") {
+      modeSchedules = savedData[MODE_SCHEDULES_KEY];
+      if (!modeSchedules[DEFAULT_MODE] || typeof modeSchedules[DEFAULT_MODE] !== "object") {
+        modeSchedules[DEFAULT_MODE] = {};
+      }
+      days.forEach(day => {
+        if (Array.isArray(savedData[day]) && !Array.isArray(modeSchedules[DEFAULT_MODE][day])) {
+          modeSchedules[DEFAULT_MODE][day] = savedData[day];
+        }
+      });
+    } else {
+      modeSchedules = { [DEFAULT_MODE]: savedData && typeof savedData === "object" ? savedData : {} };
+    }
+
+    modes.forEach(mode => {
+      if (!modeSchedules[mode] || typeof modeSchedules[mode] !== "object" || Array.isArray(modeSchedules[mode])) {
+        modeSchedules[mode] = {};
+      }
+    });
+
+    if (savedData && typeof savedData === "object" && modes.includes(savedData[ACTIVE_MODE_KEY])) {
+      currentMode = savedData[ACTIVE_MODE_KEY];
+      localStorage.setItem("scheduleMode", currentMode);
+    }
+
+    data = modeSchedules[currentMode];
+  }
+
+  function serializeSchedules() {
+    modeSchedules[currentMode] = data;
+    return Object.assign({}, modeSchedules[DEFAULT_MODE], {
+      [MODE_SCHEDULES_KEY]: modeSchedules,
+      [ACTIVE_MODE_KEY]: currentMode
+    });
+  }
+
+  function openLoginModal() {
+    if (!sb) {
+      showToast("Konfigurasi Supabase belum diisi!", 3000);
+      return;
+    }
+    $("bel_email").value = "";
+    $("bel_password").value = "";
+    $("bel_loginError").style.display = "none";
+    $("bel_loginModal").style.display = "flex";
+    $("bel_email").focus();
+  }
+
+  function closeLoginModal() {
+    $("bel_loginModal").style.display = "none";
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    if (!sb) return;
+
+    const email = $("bel_email").value.trim();
+    const password = $("bel_password").value;
+    const errorBox = $("bel_loginError");
+    const submitBtn = $("bel_loginSubmitBtn");
+
+    errorBox.style.display = "none";
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Memeriksa...";
+
+    try {
+      const { data: authData, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+
+      isLoggedIn = true;
+      currentUserEmail = authData.user ? (authData.user.email || "Admin") : "Admin";
+      updateAuthUI();
+      closeLoginModal();
+      render();
+      showToast("Login Admin berhasil ✓", 2000);
+    } catch (err) {
+      errorBox.innerText = "Login gagal: " + (err.message || "Email atau Password salah!");
+      errorBox.style.display = "block";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Masuk";
+    }
+  }
+
+  async function logout() {
+    if (sb) {
+      await sb.auth.signOut().catch(() => {});
+    }
+    isLoggedIn = false;
+    currentUserEmail = "";
+    updateAuthUI();
+    render();
+    showToast("Anda telah logout.", 2000);
+  }
+
+  function updateAuthUI() {
+    const btnLogin = $("bel_btnLogin");
+    const btnLogout = $("bel_btnLogout");
+    const userBadge = $("bel_userBadge");
+    const protectedBtns = document.querySelectorAll("#bel-app-root .edit-protected");
+
+    if (isLoggedIn) {
+      btnLogin.style.display = "none";
+      btnLogout.style.display = "inline-block";
+      userBadge.style.display = "inline-block";
+      userBadge.innerText = "🔑 " + (currentUserEmail || "Admin");
+      protectedBtns.forEach(btn => { btn.disabled = false; btn.style.pointerEvents = "auto"; });
+    } else {
+      btnLogin.style.display = "inline-block";
+      btnLogout.style.display = "none";
+      userBadge.style.display = "none";
+      protectedBtns.forEach(btn => { btn.disabled = true; btn.style.pointerEvents = "none"; });
+    }
+  }
+
+  // Menyimpan jadwal & mode aktif permanen ke Supabase Database
+  function autoSave() {
+    if (!isLoggedIn || !sb) return;
+
+    const syncLabel = $("bel_syncStatus");
+    syncLabel.innerText = "Menyimpan ke Supabase...";
+    syncLabel.style.opacity = "1";
+
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      try {
+        const { error } = await sb
+          .from(SCHEDULE_TABLE)
+          .upsert({
+            id: SCHEDULE_ROW_ID,
+            data: serializeSchedules(),
+            updated_at: new Date().toISOString()
+          });
+
+        if (error) throw error;
+        syncLabel.innerText = "Tersimpan Permanen ✓";
+        setTimeout(() => { syncLabel.style.opacity = "0"; }, 1800);
+      } catch (err) {
+        console.error("Gagal menyimpan ke Supabase:", err);
+        syncLabel.innerText = "Gagal Menyimpan: " + (err.message || "Cek izin RLS");
+        setTimeout(() => { syncLabel.style.opacity = "0"; }, 3500);
+      }
+    }, 600);
+  }
+
+  function init() {
+    renderModes();
+    renderDays();
+    render();
+  }
+
+  function renderModes() {
+    const modeTabs = $("bel_modeTabs");
+    modeTabs.innerHTML = "";
+
+    modes.forEach(mode => {
+      const btn = document.createElement("div");
+      btn.innerText = mode;
+      btn.className = "tab mode-tab" + (mode === currentMode ? " active" : "");
+      btn.setAttribute("role", "button");
+      btn.setAttribute("aria-pressed", String(mode === currentMode));
+      btn.onclick = () => {
+        if (mode === currentMode) return;
+        currentMode = mode;
+        localStorage.setItem("scheduleMode", mode);
+        data = modeSchedules[mode] || (modeSchedules[mode] = {});
+        if (isLoggedIn) {
+          autoSave();
+        } else {
+          showToast("Mode tampilan: " + mode + " (Login Edit untuk menyimpan permanen)", 3000);
+        }
+        init();
+      };
+      modeTabs.appendChild(btn);
+    });
+  }
+
+  function renderDays() {
+    const tabs = $("bel_tabs");
+    tabs.innerHTML = "";
+
+    days.forEach(d => {
+      const btn = document.createElement("div");
+      btn.innerText = d;
+      btn.className = "tab " + d + (d === currentDay ? " active" : "");
+      btn.onclick = () => {
+        currentDay = d;
+        manualOverride = true;
+        lastManualTime = Date.now();
+        localStorage.setItem("currentDay", d);
+        init();
+      };
+      tabs.appendChild(btn);
+
+      if (!data[d]) {
+        data[d] = Array.from({ length: 10 }, () => ({
+          time: "", name: "", file: "", fileName: "", audioType: "file", active: true, checked: false
+        }));
+      }
+    });
+  }
+
+  function render() {
+    const tbody = document.querySelector("#bel_table tbody");
+    tbody.innerHTML = "";
+    const arr = data[currentDay];
+    let allChecked = true;
+
+    if (!arr) return;
+
+    const fragment = document.createDocumentFragment();
+    const p = $("bel_player");
+
+    arr.forEach((item, i) => {
+      if (!item.checked) allChecked = false;
+      if (!item.audioType) item.audioType = "file";
+
+      const tr = document.createElement("tr");
+      const disAttr = isLoggedIn ? "" : "disabled";
+      const isPlayingThis = (!p.paused && p.dataset.currentFile === item.file && item.file !== "");
+
+      tr.innerHTML = `
+        <td><input type="checkbox" ${item.checked ? "checked" : ""} ${disAttr}></td>
+        <td>${i + 1}</td>
+        <td><div class="toggle ${item.active ? "active" : ""}" style="${!isLoggedIn ? "cursor:not-allowed; opacity:0.6;" : ""}"></div></td>
+        <td><input type="time" value="${escapeHtml(item.time)}" ${disAttr}></td>
+        <td><input type="text" value="${escapeHtml(item.name)}" placeholder="Nama Bel" ${disAttr}></td>
+        <td>
+          <div style="display:flex; gap:4px; justify-content:center; align-items:center;">
+            <button type="button" class="audio-type-btn ${item.audioType === "file" ? "active-type" : ""}" ${disAttr}>Pilih</button>
+            <button type="button" class="btn-play" style="background:${item.file ? "#f39c12" : "#ccc"}; color:white; border:none; border-radius:4px; padding:4px 7px; cursor:${item.file ? "pointer" : "not-allowed"}; font-size:11px;">${isPlayingThis ? "Stop" : "Play"}</button>
           </div>
-          <h2 style="font-size:22px; font-weight:800;">Hubungkan Absen Smart v2.0</h2>
-          <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">
-            Isi <code>config.js</code> untuk deploy permanen di GitHub Pages, atau simpan sementara di browser ini untuk langsung mencoba.
-          </p>
-        </div>
-
-        <form id="formSetupSupa">
-          <div class="form-group">
-            <label for="setupUrl">Supabase Project URL</label>
-            <input type="url" id="setupUrl" class="form-control" placeholder="https://xxxxxxxxxxxx.supabase.co" required>
+        </td>
+        <td class="file-name" title="${escapeHtml(item.fileName || "")}">${item.fileName ? (item.audioType === "url" ? "🔗 " : "📄 ") + escapeHtml(item.fileName) : "- Kosong -"}</td>
+        <td>
+          <div style="display:flex; gap:2px; justify-content:center;">
+            <button type="button" class="btn-move" ${i === 0 || !isLoggedIn ? "disabled" : ""}>⬆️</button>
+            <button type="button" class="btn-move" ${i === arr.length - 1 || !isLoggedIn ? "disabled" : ""}>⬇️</button>
           </div>
-          <div class="form-group">
-            <label for="setupKey">Supabase Anon Public Key</label>
-            <input type="text" id="setupKey" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." required>
-          </div>
-          <button type="submit" class="btn btn-supa btn-block" style="padding:12px;">Simpan &amp; Hubungkan</button>
-        </form>
-
-        <div class="alert alert-info" style="font-size:12.5px; margin-top:16px;">
-          <div>Pastikan Anda sudah menjalankan <strong>supabase_setup_v2.sql</strong> (proyek baru) atau <strong>supabase_upgrade_v2.sql</strong> (upgrade dari v1.x) di menu <em>SQL Editor</em> Supabase.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== SCREEN 1: MODERN SPLIT-SCREEN LOGIN ==================== -->
-  <div id="screen-login" class="login-page hidden">
-    <div class="login-shell">
-      <div class="login-hero">
-        <div>
-          <div class="hero-eyebrow"><span class="dot-live"></span> Absen Smart v2.0 • Supabase Cloud</div>
-          <h1 id="loginSchoolName" style="font-size:26px; font-weight:800; line-height:1.25; margin-top:10px;">Absen Smart Sekolah</h1>
-          <p style="font-size:14px; color:rgba(255,255,255,0.82); margin-top:8px;">
-            Sistem presensi digital modern dengan multi-jadwal berbeda per hari, kartu pelajar landscape berfoto, laporan resmi terpisah, serta notifikasi WA Fonnte real-time.
-          </p>
-          <ul class="login-feature-list">
-            <li><span class="login-feature-dot">✓</span><span>Jadwal kustom berbeda tiap hari (Senin–Minggu) per kelas &amp; guru</span></li>
-            <li><span class="login-feature-dot">✓</span><span>Scan QR/Barcode siswa + kirim WA Fonnte real-time ke orang tua</span></li>
-            <li><span class="login-feature-dot">✓</span><span>Absen GPS &amp; selfie guru + cetak laporan guru &amp; siswa terpisah</span></li>
-            <li><span class="login-feature-dot">✓</span><span>Kartu pelajar landscape modern (CR80) lengkap dengan foto siswa</span></li>
-          </ul>
-        </div>
-        <div id="loginHeroMeta" style="font-size:12px; color:rgba(255,255,255,0.72); border-top:1px solid rgba(255,255,255,0.16); padding-top:14px;">
-          Menghubungkan ke server Supabase...
-        </div>
-      </div>
-
-      <div class="login-form-panel">
-        <div style="margin-bottom:22px;">
-          <h2 style="font-size:22px; font-weight:800;">Masuk ke Dashboard</h2>
-          <p style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">Gunakan akun Admin, Petugas Piket, atau NIP Guru.</p>
-        </div>
-
-        <div id="loginAlert" class="alert alert-error hidden"></div>
-
-        <form id="formLogin">
-          <div class="form-group">
-            <label for="loginUsername">Username / NIP</label>
-            <div class="input-icon-wrap">
-              <span class="input-leading">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              </span>
-              <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan username atau NIP" required autofocus>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="loginPassword">Password</label>
-            <div class="input-icon-wrap">
-              <span class="input-leading">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </span>
-              <input type="password" id="loginPassword" class="form-control" style="padding-right:42px;" placeholder="Masukkan password" required>
-              <button type="button" class="toggle-pass" id="btnTogglePass" aria-label="Tampilkan password">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" id="btnLoginSubmit" class="btn btn-supa btn-block" style="padding:12px; font-size:15px; margin-top:6px;">
-            Masuk ke Dashboard
-          </button>
-        </form>
-
-        <div style="margin-top:18px; display:flex; flex-direction:column; gap:10px;">
-          <details style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12.5px; color:var(--text-muted);">
-            <summary style="cursor:pointer; font-weight:600; color:var(--text-main);">Info Akun Bawaan (Ubah setelah login)</summary>
-            <div style="margin-top:8px; line-height:1.7;">
-              Admin: <code>admin</code> / <code>admin123</code><br>
-              Piket Gerbang: <code>piket</code> / <code>piket123</code><br>
-              Guru Contoh: <code>198501012010011001</code> / <code>guru123</code>
-            </div>
-          </details>
-          <div style="text-align:right;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="bukaModalSetup()">⚙️ Pengaturan Koneksi Supabase</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== SCREEN 2: MODERN APP SHELL ==================== -->
-  <div id="appShell" class="app-shell hidden">
-    <div id="sidebarBackdrop" class="sidebar-backdrop no-print" onclick="toggleSidebar(false)"></div>
-
-    <!-- SIDEBAR MODERN -->
-    <aside id="appSidebar" class="sidebar no-print">
-      <div class="sidebar-brand" style="cursor:pointer;" onclick="navigate('dashboard')">
-        <div id="sideLogoWrap" class="brand-logo" style="background:linear-gradient(135deg, #10b981, #0ea5e9); overflow:hidden;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <div id="sideSchoolName" class="brand-title">Absen Smart</div>
-          <div class="brand-sub" style="color:#34d399;"><span class="dot-live"></span> v2.0 • Supabase</div>
-        </div>
-      </div>
-
-      <nav class="sidebar-nav" id="sidebarNav"></nav>
-
-      <div class="sidebar-footer">
-        <div class="user-card">
-          <div id="sideAvatar" class="avatar">U</div>
-          <div class="user-info">
-            <div id="sideUserName" class="user-name">Pengguna</div>
-            <div id="sideUserRole" class="user-role">ROLE</div>
-          </div>
-        </div>
-        <button type="button" class="btn-sidebar-logout" style="border:none; cursor:pointer;" onclick="logoutApp()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span>Keluar</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- MAIN WORKSPACE -->
-    <div class="main-wrap">
-      <header class="topbar no-print">
-        <div class="topbar-left">
-          <button type="button" class="btn-menu-toggle" onclick="toggleSidebar(true)" aria-label="Buka Menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          </button>
-          <div id="topbarTitle" class="page-title">Dashboard Overview</div>
-        </div>
-        <div class="topbar-right">
-          <div class="clock-pill" title="Waktu Lokal">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span class="live-clock">--:--:--</span>
-          </div>
-          <button type="button" class="btn-icon" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </button>
-        </div>
-      </header>
-
-      <main class="content">
-
-        <!-- ==================== VIEW: DASHBOARD ANALITIK ==================== -->
-        <section id="view-dashboard" class="hidden">
-          <div class="hero-banner">
-            <div>
-              <div id="dashEyebrow" class="hero-eyebrow">📅 Memuat tanggal...</div>
-              <h1 id="dashWelcome" class="hero-title">Selamat Datang</h1>
-              <div id="dashHeroMeta" class="hero-meta"></div>
-            </div>
-            <div id="dashHeroActions" class="hero-actions"></div>
-          </div>
-
-          <div class="grid-4">
-            <div class="kpi-card">
-              <div class="kpi-top">
-                <div>
-                  <div class="kpi-label">Siswa Hadir Hari Ini</div>
-                  <div class="kpi-value"><span id="statHadirSiswa">0</span> <span style="font-size:15px; font-weight:600; color:var(--text-muted);">/ <span id="statTotalSiswa">0</span></span></div>
-                </div>
-                <div class="kpi-icon indigo">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-              </div>
-              <div class="progress-track"><div id="barPctSiswa" class="progress-fill" style="width:0%; background:var(--primary);"></div></div>
-              <div class="kpi-foot"><span>Tingkat kehadiran</span><strong id="txtPctSiswa">0%</strong></div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-top">
-                <div>
-                  <div class="kpi-label">Guru Hadir Hari Ini</div>
-                  <div class="kpi-value"><span id="statHadirGuru">0</span> <span style="font-size:15px; font-weight:600; color:var(--text-muted);">/ <span id="statTotalGuru">0</span></span></div>
-                </div>
-                <div class="kpi-icon emerald">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                </div>
-              </div>
-              <div class="progress-track"><div id="barPctGuru" class="progress-fill" style="width:0%; background:var(--success);"></div></div>
-              <div class="kpi-foot"><span>Kehadiran pendidik</span><strong id="txtPctGuru">0%</strong></div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-top">
-                <div>
-                  <div class="kpi-label">Terlambat Hari Ini</div>
-                  <div id="statTerlambat" class="kpi-value">0</div>
-                </div>
-                <div class="kpi-icon amber">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                </div>
-              </div>
-              <div class="progress-track"><div id="barPctTelat" class="progress-fill" style="width:0%; background:var(--warning);"></div></div>
-              <div class="kpi-foot"><span>Siswa: <span id="statTelatSiswa">0</span></span><span>Guru: <span id="statTelatGuru">0</span></span></div>
-            </div>
-
-            <div class="kpi-card">
-              <div class="kpi-top">
-                <div>
-                  <div class="kpi-label">Jadwal Kustom Aktif</div>
-                  <div id="statTotalJadwal" class="kpi-value">0</div>
-                </div>
-                <div class="kpi-icon sky">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                </div>
-              </div>
-              <div class="progress-track"><div id="barPctBelum" class="progress-fill" style="width:0%; background:var(--secondary);"></div></div>
-              <div class="kpi-foot"><span>Belum scan siswa: <strong id="statBelumSiswa">0</strong></span><strong id="txtPctBelum">0%</strong></div>
-            </div>
-          </div>
-
-          <div class="grid-main-side">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Grafik Kehadiran 7 Hari Terakhir</div>
-                  <div class="card-subtitle">Perbandingan jumlah siswa dan guru hadir per hari</div>
-                </div>
-                <div class="chart-legend">
-                  <span><span class="legend-dot" style="background:var(--primary);"></span>Siswa</span>
-                  <span><span class="legend-dot" style="background:var(--success);"></span>Guru</span>
-                </div>
-              </div>
-              <div id="dashBarChart" class="bar-chart"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Aktivitas Terbaru Hari Ini</div>
-                  <div class="card-subtitle">Log kehadiran real-time dari Supabase</div>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="navigate('laporan-siswa')">Laporan</button>
-              </div>
-              <div id="dashFeedList" class="feed-list"></div>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Ringkasan Persentase Kehadiran</div>
-                  <div class="card-subtitle">Proporsi kehadiran gabungan siswa &amp; guru hari ini</div>
-                </div>
-              </div>
-              <div class="donut-wrap">
-                <div class="donut-box">
-                  <svg viewBox="0 0 140 140" width="148" height="148" style="transform:rotate(-90deg);">
-                    <circle cx="70" cy="70" r="56" fill="none" stroke="var(--border)" stroke-width="14"></circle>
-                    <circle id="donutArc" cx="70" cy="70" r="56" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86"></circle>
-                  </svg>
-                  <div class="donut-center">
-                    <div id="donutPctText" class="donut-pct">0%</div>
-                    <div class="donut-lbl">Total Hadir</div>
-                  </div>
-                </div>
-                <div style="display:flex; flex-direction:column; gap:10px; min-width:170px; font-size:13.5px;">
-                  <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Hadir Tepat Waktu</span><strong id="donutTepat">0</strong></div>
-                  <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Terlambat</span><strong id="donutTelat" style="color:var(--warning);">0</strong></div>
-                  <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted);">Belum Absen</span><strong id="donutBelum">0</strong></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">🌐 Tautan Cepat Aplikasi Cloud</div>
-                  <div class="card-subtitle">Bagikan ke HP guru &amp; petugas piket</div>
-                </div>
-                <span class="badge badge-success">v2.0 Aktif</span>
-              </div>
-              <div class="lan-box">
-                <div id="qrAppLinkBox" style="background:#fff; padding:8px; border-radius:10px; border:1px solid var(--border);"></div>
-                <div style="flex:1; min-width:190px; font-size:13px;">
-                  <div style="font-weight:700; margin-bottom:4px;">URL Aplikasi Saat Ini:</div>
-                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
-                    <code id="txtAppLink" style="word-break:break-all;">-</code>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="copyAppLink(this)">Salin</button>
-                  </div>
-                  <div style="font-size:12px; color:var(--text-muted);">
-                    Hosting via GitHub Pages otomatis menggunakan HTTPS sehingga kamera dan GPS bekerja penuh di Android &amp; iOS.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW: SCAN BARCODE SISWA ==================== -->
-        <section id="view-siswa" class="hidden">
-          <div class="grid-main-side">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">📷 Kiosk Pemindai Kartu Siswa</div>
-                  <div class="card-subtitle">Otomatis mengikuti jadwal harian kelas + kirim notifikasi WA Fonnte ke orang tua</div>
-                </div>
-                <span class="badge badge-success">Jadwal Harian + WA</span>
-              </div>
-
-              <div class="mode-switch">
-                <button type="button" class="mode-btn active-masuk" id="btnSiswaMasuk" onclick="setModeSiswa('masuk')">🟢 Mode Masuk</button>
-                <button type="button" class="mode-btn" id="btnSiswaPulang" onclick="setModeSiswa('pulang')">🔵 Mode Pulang</button>
-              </div>
-
-              <div id="reader" style="width:100%; border-radius:12px; overflow:hidden; margin-bottom:14px; border:1px solid var(--border);"></div>
-
-              <form id="formScanManual" style="display:flex; gap:8px; margin-bottom:12px;">
-                <input type="text" id="inputBarcodeSiswa" class="form-control" style="font-size:15px; padding:12px 14px;" placeholder="Scan USB Scanner atau ketik NISN / Token lalu Enter..." autocomplete="off">
-                <button type="submit" class="btn btn-primary">Kirim</button>
-              </form>
-
-              <fieldset style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin:0 0 12px;">
-                <legend style="font-size:12px; font-weight:700; color:var(--text-muted); padding:0 6px;">Status Siswa</legend>
-                <div style="display:flex; flex-wrap:wrap; gap:14px;">
-                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="statusScanSiswa" value="Hadir" checked> HADIR</label>
-                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="statusScanSiswa" value="Sakit"> SAKIT</label>
-                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="statusScanSiswa" value="Izin"> IZIN</label>
-                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" name="statusScanSiswa" value="Alpa"> ALPA</label>
-                </div>
-              </fieldset>
-
-              <label style="font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-muted); font-weight:600;">
-                <input type="checkbox" id="chkSuaraSiswa"> 🔊 Suara Panggil Nama Siswa
-              </label>
-
-              <div id="notifSiswa" class="hidden"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Log Scan Hari Ini</div>
-                  <div class="card-subtitle">Terakhir dipindai muncul di paling atas</div>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="navigate('laporan-siswa')">Laporan Siswa</button>
-              </div>
-
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-                <span class="badge badge-success">Masuk: <span id="pillSiswaMasuk">0</span></span>
-                <span class="badge badge-warning">Terlambat: <span id="pillSiswaTelat">0</span></span>
-                <span class="badge badge-info">Pulang: <span id="pillSiswaPulang">0</span></span>
-              </div>
-
-              <div class="table-responsive" style="max-height:460px; overflow-y:auto;">
-                <table>
-                  <thead><tr><th>Siswa</th><th>Jadwal</th><th>Masuk</th><th>Pulang</th><th>Status</th></tr></thead>
-                  <tbody id="tbodyScanHariIni">
-                    <tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">Memuat data...</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW: ABSEN GPS & SELFIE GURU ==================== -->
-        <section id="view-guru" class="hidden">
-          <div class="grid-main-side">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">📍 Verifikasi GPS &amp; Swafoto Guru</div>
-                  <div class="card-subtitle">Validasi radius Haversine + jadwal harian guru otomatis di server PostgreSQL</div>
-                </div>
-                <span class="badge badge-info">Radius <span id="badgeGuruRadius">100</span>m</span>
-              </div>
-
-              <div class="mode-switch">
-                <button type="button" class="mode-btn active-masuk" id="btnGuruMasuk" onclick="setModeGuru('masuk')">🟢 Absen Masuk</button>
-                <button type="button" class="mode-btn" id="btnGuruPulang" onclick="setModeGuru('pulang')">🔵 Absen Pulang</button>
-              </div>
-
-              <div class="form-group">
-                <label for="selectGuruAbsen">Nama Guru</label>
-                <select id="selectGuruAbsen" class="form-control" onchange="onSelectGuruAbsenChange()"></select>
-              </div>
-
-              <div id="boxJadwalGuruAktif" class="alert alert-info hidden" style="margin-top:0;"></div>
-
-              <div id="boxGpsGuru" class="alert alert-info" style="margin-top:0;">
-                Mencari titik lokasi GPS perangkat... Pastikan izin lokasi aktif.
-              </div>
-
-              <div class="form-group" style="display:flex; align-items:center; gap:8px;">
-                <input type="checkbox" id="chkDinasLuar" style="width:18px; height:18px;">
-                <label for="chkDinasLuar" style="margin:0; cursor:pointer;">Sedang Dinas Luar (di luar radius sekolah)</label>
-              </div>
-
-              <div class="form-group hidden" id="wrapKetDinas">
-                <label for="inputKetDinas">Keterangan Tugas / Lokasi Dinas Luar</label>
-                <input type="text" id="inputKetDinas" class="form-control" placeholder="Contoh: Rapat Dinas Pendidikan">
-              </div>
-
-              <div id="wrapLiveCamGuru" class="cam-frame">
-                <video id="videoGuru" autoplay playsinline muted style="transform:scaleX(-1);"></video>
-                <div class="cam-overlay-badge"><span class="dot-live"></span> Kamera Selfie Aktif</div>
-              </div>
-
-              <div id="wrapFallbackCamGuru" class="hidden" style="margin-bottom:14px;">
-                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Ambil Foto Selfie (Kamera HP Langsung)</label>
-                <input type="file" id="inputFotoGuruHp" accept="image/*" capture="user" class="form-control">
-                <img id="previewFallbackGuru" alt="Pratinjau Selfie" class="hidden" style="width:100%; max-height:320px; object-fit:cover; border-radius:12px; margin-top:10px; border:1px solid var(--border);">
-              </div>
-
-              <canvas id="kanvasGuru" class="hidden"></canvas>
-
-              <button type="button" id="btnKirimAbsenGuru" class="btn btn-supa btn-block" style="padding:12px; font-size:15px;" disabled>
-                📸 Ambil Selfie &amp; Kirim Absen
-              </button>
-
-              <div id="notifGuru" class="hidden"></div>
-            </div>
-
-            <div style="display:flex; flex-direction:column; gap:18px;">
-              <div class="card" style="margin-bottom:0;">
-                <div class="card-header"><div class="card-title">ℹ️ Ketentuan Absensi Guru</div></div>
-                <div id="infoAturanGuru" style="font-size:13px; color:var(--text-muted); display:flex; flex-direction:column; gap:8px;"></div>
-              </div>
-
-              <div class="card" style="margin-bottom:0;">
-                <div class="card-header">
-                  <div class="card-title">Guru Hadir Hari Ini (<span id="countFeedGuru">0</span>)</div>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="navigate('laporan-guru')">Laporan</button>
-                </div>
-                <div id="feedGuruHariIni" class="feed-list"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW: LAPORAN ABSENSI GURU (TERPISAH) ==================== -->
-        <section id="view-laporan-guru" class="hidden">
-          <div class="card no-print">
-            <div class="card-header">
-              <div>
-                <div class="card-title">👨‍🏫 Laporan &amp; Cetak Absensi Guru</div>
-                <div class="card-subtitle">Cetak dokumen resmi berkop surat khusus Guru atau ekspor ke Excel/CSV</div>
-              </div>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Dari Tanggal</label>
-                <input type="date" id="lapGuruDari" class="form-control">
-              </div>
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Sampai Tanggal</label>
-                <input type="date" id="lapGuruSampai" class="form-control">
-              </div>
-              <div id="wrapFilterNamaGuru">
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Filter Nama Guru</label>
-                <select id="lapGuruFilterId" class="form-control"><option value="">Semua Guru</option></select>
-              </div>
-              <button type="button" class="btn btn-primary" onclick="loadLaporanGuru()">Terapkan Filter</button>
-              <button type="button" class="btn btn-supa" onclick="exportLaporanCSV('guru')">⬇️ Ekspor CSV Guru</button>
-              <button type="button" class="btn btn-outline" onclick="cetakLaporan('guru')">🖨️ Cetak / PDF Guru</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="print-letterhead">
-              <img id="kopLogoGuru" class="print-letterhead-logo hidden" src="" alt="Logo">
-              <div class="print-letterhead-text">
-                <div id="kopSchoolGuru" class="print-letterhead-school">NAMA SEKOLAH</div>
-                <div id="kopAddrGuru" class="print-letterhead-addr">Alamat Sekolah</div>
-                <div class="print-letterhead-doc">LAPORAN KEHADIRAN GURU &amp; TENAGA KEPENDIDIKAN</div>
-                <div id="kopPeriodGuru" class="print-letterhead-period">Periode: -</div>
-              </div>
-            </div>
-
-            <div class="card-header no-print">
-              <div>
-                <div class="card-title">Data Kehadiran Guru <span id="countLapGuru" class="badge badge-info">0</span></div>
-                <div class="card-subtitle">Klik foto selfie untuk memperbesar • Tautan peta membuka lokasi GPS</div>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <span class="badge badge-success">Hadir: <span id="sumLapGuruHadir">0</span></span>
-                <span class="badge badge-warning">Terlambat: <span id="sumLapGuruTelat">0</span></span>
-                <span class="badge badge-info">Dinas Luar: <span id="sumLapGuruDinas">0</span></span>
-              </div>
-            </div>
-
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Tanggal</th>
-                    <th>Guru &amp; NIP</th>
-                    <th>Jadwal</th>
-                    <th>Masuk</th>
-                    <th>Pulang</th>
-                    <th>Jarak &amp; Peta</th>
-                    <th>Status</th>
-                    <th class="no-print">Foto Selfie</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyLapGuru"></tbody>
-              </table>
-            </div>
-
-            <div class="print-sign-grid">
-              <div></div>
-              <div class="print-sign-box">
-                <div id="ttdKotaTglGuru">Kota, Tanggal</div>
-                <div>Mengetahui,<br><strong>Kepala Sekolah</strong></div>
-                <div class="print-sign-space"></div>
-                <div><strong id="ttdNamaKepsekGuru" style="text-decoration:underline;">Kepala Sekolah</strong></div>
-                <div id="ttdNipKepsekGuru">NIP. -</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW: LAPORAN ABSENSI SISWA (TERPISAH) ==================== -->
-        <section id="view-laporan-siswa" class="hidden">
-          <div class="card no-print">
-            <div class="card-header">
-              <div>
-                <div class="card-title">🎓 Laporan &amp; Cetak Absensi Siswa</div>
-                <div class="card-subtitle">Filter per kelas dan rentang tanggal untuk mencetak dokumen laporan siswa secara terpisah</div>
-              </div>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Dari Tanggal</label>
-                <input type="date" id="lapSiswaDari" class="form-control">
-              </div>
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Sampai Tanggal</label>
-                <input type="date" id="lapSiswaSampai" class="form-control">
-              </div>
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Filter Kelas</label>
-                <select id="lapSiswaKelas" class="form-control"><option value="">Semua Kelas</option></select>
-              </div>
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Batas Masuk Pagi</label>
-                <input type="time" id="lapSiswaPagi" class="form-control" value="07:00" step="60">
-              </div>
-              <button type="button" class="btn btn-primary" onclick="loadLaporanSiswa()">Terapkan Filter</button>
-              <button type="button" class="btn btn-supa" onclick="exportLaporanCSV('siswa')">⬇️ Ekspor Excel Siswa</button>
-              <button type="button" class="btn btn-outline" onclick="cetakLaporan('siswa')">🖨️ Cetak / PDF Siswa</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="print-letterhead">
-              <img id="kopLogoSiswa" class="print-letterhead-logo hidden" src="" alt="Logo">
-              <div class="print-letterhead-text">
-                <div id="kopSchoolSiswa" class="print-letterhead-school">NAMA SEKOLAH</div>
-                <div id="kopAddrSiswa" class="print-letterhead-addr">Alamat Sekolah</div>
-                <div class="print-letterhead-doc">LAPORAN KEHADIRAN PESERTA DIDIK</div>
-                <div id="kopPeriodSiswa" class="print-letterhead-period">Periode: -</div>
-              </div>
-            </div>
-
-            <div class="card-header no-print">
-              <div>
-                <div class="card-title">Data Kehadiran Siswa <span id="countLapSiswa" class="badge badge-info">0</span></div>
-                <div class="card-subtitle">Rekap presensi barcode/QR peserta didik</div>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <span class="badge badge-success">Hadir: <span id="sumLapSiswaHadir">0</span></span>
-                <span class="badge badge-warning">Terlambat: <span id="sumLapSiswaTelat">0</span></span>
-              </div>
-            </div>
-
-            <div class="table-responsive">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Tanggal</th>
-                    <th>NISN</th>
-                    <th>Nama Siswa</th>
-                    <th>Kelas</th>
-                    <th>Jadwal</th>
-                    <th>Masuk</th>
-                    <th>Pulang</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyLapSiswa"></tbody>
-              </table>
-            </div>
-
-            <div class="print-sign-grid">
-              <div class="print-sign-box">
-                <div>&nbsp;</div>
-                <div>Mengetahui,<br><strong>Kepala Sekolah</strong></div>
-                <div class="print-sign-space"></div>
-                <div><strong id="ttdNamaKepsekSiswa" style="text-decoration:underline;">Kepala Sekolah</strong></div>
-                <div id="ttdNipKepsekSiswa">NIP. -</div>
-              </div>
-              <div class="print-sign-box">
-                <div id="ttdKotaTglSiswa">Kota, Tanggal</div>
-                <div><strong id="ttdLabelWali">Wali Kelas / Petugas Piket</strong></div>
-                <div class="print-sign-space"></div>
-                <div><strong id="ttdNamaWali" style="text-decoration:underline;">( ________________________ )</strong></div>
-                <div id="ttdNipWali">NIP. -</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW: REKAP KEHADIRAN SISWA ==================== -->
-        <section id="view-rekap-kehadiran" class="hidden">
-          <div class="card no-print">
-            <div class="card-header">
-              <div>
-                <div class="card-title">📊 Rekap Kehadiran</div>
-                <div class="card-subtitle">Rekap kehadiran siswa per hari dalam satu bulan</div>
-              </div>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Bulan</label>
-                <input type="month" id="rekapBulan" class="form-control" onchange="loadRekapKehadiran()">
-              </div>
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Pilih Kelas</label>
-                <select id="rekapKelas" class="form-control" onchange="loadRekapKehadiran()"><option value="">Semua Kelas</option></select>
-              </div>
-              <div>
-                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Batas Masuk Pagi</label>
-                <input type="time" id="rekapPagi" class="form-control" value="07:00" onchange="loadRekapKehadiran()">
-              </div>
-              <button type="button" class="btn btn-supa" onclick="downloadRekapExcel()">⬇️ Download</button>
-            </div>
-          </div>
-
-          <div class="card" style="overflow-x:auto;">
-            <div class="card-header">
-              <div>
-                <div class="card-title" id="rekapJudul">Rekap Kehadiran Bulanan</div>
-                <div class="card-subtitle">Sel kosong berarti siswa tidak memiliki data scan pada tanggal tersebut</div>
-              </div>
-            </div>
-            <div class="table-responsive" style="max-height:75vh;">
-              <table id="tabelRekapKehadiran" style="min-width:1500px;">
-                <thead id="theadRekapKehadiran"></thead>
-                <tbody id="tbodyRekapKehadiran"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW: KELOLA JADWAL KUSTOM (PER HARI + MODAL) ==================== -->
-        <section id="view-jadwal" class="hidden">
-          <!-- 1. Daftar Master Jadwal (Full-Width, Tambah & Edit via Modal) -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">🗓️ Daftar Master Jadwal Kustom (<span id="countMasterJadwal">0</span>)</div>
-                <div class="card-subtitle">Setiap jadwal mendukung jam masuk &amp; pulang berbeda untuk setiap hari (Senin s.d. Minggu)</div>
-              </div>
-              <button type="button" class="btn btn-supa" onclick="openModalJadwal()">➕ Buat Jadwal Baru</button>
-            </div>
-            <div class="table-responsive">
-              <table>
-                <thead><tr><th>Nama Jadwal</th><th>Rincian Jam per Hari</th><th>Toleransi</th><th>Aksi</th></tr></thead>
-                <tbody id="tbodyMasterJadwal"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- 2. Jadwal Siswa per Kelas & Jadwal Guru (Massal + Pengecualian) -->
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">🎓 Jadwal Siswa per Kelas</div>
-                  <div class="card-subtitle">Pilih jadwal &amp; nama wali kelas untuk setiap rombel/kelas</div>
-                </div>
-              </div>
-              <div class="table-responsive">
-                <table>
-                  <thead><tr><th>Kelas</th><th>Pilih Jadwal</th><th>Wali Kelas (Laporan)</th><th>Aksi</th></tr></thead>
-                  <tbody id="tbodyKelasJadwal"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">👩‍🏫 Jadwal Guru (Massal &amp; Pengecualian)</div>
-                  <div class="card-subtitle">Terapkan 1 jadwal untuk semua guru sekaligus, atau atur pengecualian guru tertentu</div>
-                </div>
-              </div>
-
-              <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;">
-                <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Terapkan Jadwal Default Semua Guru:</div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                  <select id="selectDefaultJadwalGuru" class="form-control" style="flex:1; min-width:180px;"></select>
-                  <button type="button" class="btn btn-primary" onclick="terapkanJadwalSemuaGuru()">Terapkan</button>
-                </div>
-                <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-muted); cursor:pointer;">
-                  <input type="checkbox" id="chkResetPengecualianGuru">
-                  <span>Reset semua pengecualian guru (paksa seluruh guru ikut jadwal default ini)</span>
-                </label>
-              </div>
-
-              <div class="table-responsive" style="max-height:360px; overflow-y:auto;">
-                <table>
-                  <thead><tr><th>Nama Guru</th><th>Jadwal Diikuti</th><th>Simpan</th></tr></thead>
-                  <tbody id="tbodyGuruJadwal"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW: PANEL ADMIN (BIG ICON TILES + MODALS) ==================== -->
-        <section id="view-admin" class="hidden">
-
-          <!-- 4 TOMBOL TAB BESAR DENGAN IKON BESAR -->
-          <div class="admin-tile-tabs">
-            <button type="button" class="admin-tile-btn active" data-tile="pengaturan" onclick="bukaAdminTab('pengaturan', this)">
-              <div class="admin-tile-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01"/><path d="M15 10h.01"/>
-                </svg>
-              </div>
-              <div class="admin-tile-title">Sekolah &amp; Kop</div>
-              <div class="admin-tile-sub">Identitas, GPS &amp; Logo</div>
-            </button>
-
-            <button type="button" class="admin-tile-btn" data-tile="wa" onclick="bukaAdminTab('wa', this)">
-              <div class="admin-tile-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                </svg>
-              </div>
-              <div class="admin-tile-title">WA Fonnte</div>
-              <div id="tileWaSub" class="admin-tile-sub">Status: Nonaktif</div>
-            </button>
-
-            <button type="button" class="admin-tile-btn" data-tile="siswa" onclick="bukaAdminTab('siswa', this)">
-              <div class="admin-tile-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                </svg>
-              </div>
-              <div class="admin-tile-title">Data Siswa</div>
-              <div class="admin-tile-sub"><span id="tabCountSiswa">0</span> Siswa Terdaftar</div>
-            </button>
-
-            <button type="button" class="admin-tile-btn" data-tile="guru" onclick="bukaAdminTab('guru', this)">
-              <div class="admin-tile-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-              </div>
-              <div class="admin-tile-title">Data Guru</div>
-              <div class="admin-tile-sub"><span id="tabCountGuru">0</span> Guru Terdaftar</div>
-            </button>
-          </div>
-
-          <!-- Tab 1: Pengaturan Sekolah, Kop Surat & Logo -->
-          <div id="admin-tab-pengaturan" class="admin-pane">
-            <div class="grid-2">
-              <div class="card">
-                <div class="card-header"><div class="card-title">Identitas Sekolah, Geofencing &amp; Kop Laporan</div></div>
-                <form id="formSetting">
-                  <div class="form-group"><label>Nama Sekolah</label><input type="text" id="setNama" class="form-control" required></div>
-                  <div class="grid-2" style="margin-bottom:0;">
-                    <div class="form-group"><label>Alamat Sekolah</label><input type="text" id="setAlamat" class="form-control"></div>
-                    <div class="form-group"><label>Tahun Ajaran (Kartu &amp; Kop)</label><input type="text" id="setTahunAjaran" class="form-control" placeholder="2026/2027"></div>
-                  </div>
-                  <div class="grid-2" style="margin-bottom:0;">
-                    <div class="form-group"><label>Latitude Sekolah</label><input type="text" id="setLat" class="form-control" required></div>
-                    <div class="form-group"><label>Longitude Sekolah</label><input type="text" id="setLng" class="form-control" required></div>
-                  </div>
-                  <div class="form-group">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="ambilGpsSekolah()">📍 Ambil Koordinat Lokasi Sekarang</button>
-                  </div>
-                  <div class="grid-2" style="margin-bottom:0;">
-                    <div class="form-group"><label>Radius GPS (Meter)</label><input type="number" id="setRadius" class="form-control" min="10" required></div>
-                    <div class="form-group">
-                      <label>Zona Waktu</label>
-                      <select id="setZona" class="form-control">
-                        <option value="Asia/Jakarta">WIB (Asia/Jakarta)</option>
-                        <option value="Asia/Makassar">WITA (Asia/Makassar)</option>
-                        <option value="Asia/Jayapura">WIT (Asia/Jayapura)</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="grid-2" style="margin-bottom:0;">
-                    <div class="form-group"><label>Nama Kepala Sekolah (TTD Laporan)</label><input type="text" id="setKepsek" class="form-control" placeholder="Nama lengkap &amp; gelar"></div>
-                    <div class="form-group"><label>NIP Kepala Sekolah</label><input type="text" id="setNipKepsek" class="form-control" placeholder="19xxxxxxxx"></div>
-                  </div>
-                  <div class="form-group">
-                    <label>Kota / Kabupaten (Untuk Tanggal TTD Laporan)</label>
-                    <input type="text" id="setKotaTtd" class="form-control" placeholder="Contoh: Nipah Panjang">
-                  </div>
-                  <button type="submit" class="btn btn-supa">💾 Simpan Pengaturan Sekolah</button>
-                </form>
-              </div>
-
-              <div style="display:flex; flex-direction:column; gap:18px;">
-                <div class="card" style="margin-bottom:0;">
-                  <div class="card-header"><div class="card-title">🏫 Logo Sekolah (Kartu Pelajar &amp; Kop Surat)</div></div>
-                  <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
-                    <img id="previewLogoSekolah" src="" alt="Logo Sekolah" class="hidden" style="width:64px; height:64px; object-fit:contain; border-radius:10px; border:1px solid var(--border); padding:4px; background:#fff;">
-                    <div style="flex:1;">
-                      <input type="file" id="inputLogoSekolah" accept="image/*" class="form-control">
-                      <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">Format PNG/JPG, otomatis dikompres &amp; disimpan ke Supabase.</div>
-                    </div>
-                  </div>
-                  <button type="button" id="btnUploadLogo" class="btn btn-primary btn-sm" onclick="uploadLogoSekolah()">⬆️ Unggah &amp; Pasang Logo</button>
-                </div>
-
-                <div class="card" style="margin-bottom:0;">
-                  <div class="card-header">
-                    <div>
-                      <div class="card-title">🔊 Suara Status Scan</div>
-                      <div class="card-subtitle">File disimpan ke bucket Supabase <code>scan-sounds</code>.</div>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label for="soundSuccess">Suara Scan Berhasil</label>
-                    <input type="file" id="soundSuccess" accept="audio/*" class="form-control">
-                    <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="uploadScanSound('success')">Unggah Berhasil</button>
-                    <div id="soundSuccessStatus" style="font-size:11.5px;color:var(--text-muted);margin-top:5px;"></div>
-                  </div>
-                  <div class="form-group">
-                    <label for="soundFailed">Suara Scan Gagal</label>
-                    <input type="file" id="soundFailed" accept="audio/*" class="form-control">
-                    <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="uploadScanSound('failed')">Unggah Gagal</button>
-                    <div id="soundFailedStatus" style="font-size:11.5px;color:var(--text-muted);margin-top:5px;"></div>
-                  </div>
-                  <div class="form-group" style="margin-bottom:0;">
-                    <label for="soundAlready">Suara Sudah Scan</label>
-                    <input type="file" id="soundAlready" accept="audio/*" class="form-control">
-                    <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="uploadScanSound('already')">Unggah Sudah Scan</button>
-                    <div id="soundAlreadyStatus" style="font-size:11.5px;color:var(--text-muted);margin-top:5px;"></div>
-                  </div>
-                </div>
-
-                <div class="card" style="margin-bottom:0;">
-                  <div class="card-header"><div class="card-title">🔐 Ubah Password Admin</div></div>
-                  <form id="formGantiPass">
-                    <div class="form-group">
-                      <label>Password Baru</label>
-                      <input type="password" id="inputPassBaru" class="form-control" minlength="6" placeholder="Minimal 6 karakter" required>
-                    </div>
-                    <button type="submit" class="btn btn-warning">Perbarui Password</button>
-                  </form>
-                </div>
-
-                <div class="card" style="margin-bottom:0;">
-                  <div class="card-header"><div class="card-title">⚡ Koneksi Cloud Supabase</div></div>
-                  <button type="button" class="btn btn-outline" onclick="bukaModalSetup()">Ubah Konfigurasi Supabase</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab 2: WA Fonnte Ortu -->
-          <div id="admin-tab-wa" class="admin-pane hidden">
-            <div class="grid-main-side">
-              <div class="card">
-                <div class="card-header">
-                  <div>
-                    <div class="card-title">💬 Integrasi Fonnte — Laporan WA Real-Time Orang Tua</div>
-                    <div class="card-subtitle">API Token dikunci RLS di server PostgreSQL &amp; dikirim asinkron via pg_net</div>
-                  </div>
-                  <span id="badgeWaStatus" class="badge badge-warning">Nonaktif</span>
-                </div>
-
-                <form id="formWaSetting">
-                  <div class="form-group" style="background:var(--bg-subtle); padding:12px 14px; border-radius:10px; border:1px solid var(--border);">
-                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; margin:0;">
-                      <input type="checkbox" id="waEnabled" style="width:18px; height:18px;">
-                      <span><strong>Aktifkan Kirim Notifikasi WA Real-Time ke Orang Tua saat Scan Siswa</strong></span>
-                    </label>
-                  </div>
-
-                  <div class="grid-2" style="margin-bottom:0;">
-                    <div class="form-group">
-                      <label for="waProvider">Penyedia WA Gateway</label>
-                      <select id="waProvider" class="form-control" onchange="onWaProviderChange()">
-                        <option value="fonnte">Fonnte (Utama / Direkomendasikan)</option>
-                        <option value="wablas">Wablas</option>
-                        <option value="starsender">Starsender</option>
-                        <option value="custom">Custom Webhook / API JSON</option>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label for="waSendRule">Aturan Pengiriman</label>
-                      <select id="waSendRule" class="form-control">
-                        <option value="semua">Semua Scan (Masuk &amp; Pulang)</option>
-                        <option value="masuk_saja">Hanya Saat Absen Masuk</option>
-                        <option value="terlambat_saja">Khusus Siswa Terlambat</option>
-                        <option value="pulang_saja">Hanya Saat Absen Pulang</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="waApiUrl">Endpoint URL Fonnte / Gateway</label>
-                    <input type="url" id="waApiUrl" class="form-control" value="https://api.fonnte.com/send" required>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="waApiToken">Token Device Fonnte <span id="waTokenHint" style="font-weight:400; color:var(--text-muted);"></span></label>
-                    <div class="input-icon-wrap">
-                      <span class="input-leading">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                      </span>
-                      <input type="password" id="waApiToken" class="form-control" style="padding-right:42px;" placeholder="Tempel Token Device dari fonnte.com (kosongkan jika tidak diubah)">
-                      <button type="button" class="toggle-pass" onclick="toggleWaTokenVisibility()" aria-label="Tampilkan token">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="waTplMasuk">Templat Pesan Absen Masuk</label>
-                    <textarea id="waTplMasuk" class="form-control" rows="5" style="font-family:inherit; resize:vertical;"></textarea>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="waTplPulang">Templat Pesan Absen Pulang</label>
-                    <textarea id="waTplPulang" class="form-control" rows="4" style="font-family:inherit; resize:vertical;"></textarea>
-                    <div style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">
-                      Variabel otomatis: <code>{sekolah}</code> <code>{nama}</code> <code>{nisn}</code> <code>{kelas}</code> <code>{jadwal}</code> <code>{tanggal}</code> <code>{jam}</code> <code>{status}</code>
-                    </div>
-                  </div>
-
-                  <button type="submit" id="btnSaveWa" class="btn btn-supa">💾 Simpan Pengaturan WA Fonnte</button>
-                </form>
-              </div>
-
-              <div style="display:flex; flex-direction:column; gap:18px;">
-                <div class="card" style="margin-bottom:0;">
-                  <div class="card-header">
-                    <div>
-                      <div class="card-title">🧪 Uji Kirim WA Fonnte</div>
-                      <div class="card-subtitle">Simpan token terlebih dahulu lalu uji kirim ke HP Anda</div>
-                    </div>
-                  </div>
-                  <form id="formTestWa">
-                    <div class="form-group"><label for="waTestPhone">Nomor WA Tujuan</label><input type="text" id="waTestPhone" class="form-control" placeholder="081234567890" required></div>
-                    <div class="form-group"><label for="waTestMsg">Isi Pesan (Opsional)</label><input type="text" id="waTestMsg" class="form-control" placeholder="Kosongkan untuk pesan standar"></div>
-                    <button type="submit" id="btnTestWa" class="btn btn-primary btn-block">📲 Kirim Pesan Uji Coba</button>
-                  </form>
-                </div>
-
-                <div class="card" style="margin-bottom:0;">
-                  <div class="card-header"><div class="card-title">📖 Cara Menghubungkan Fonnte</div></div>
-                  <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:6px;">
-                    <div>1. Login ke <strong>fonnte.com</strong> → menu <em>Device</em> → tautkan nomor WA khusus sekolah.</div>
-                    <div>2. Salin <strong>Token Device</strong> lalu tempel pada kolom Token di samping.</div>
-                    <div>3. Klik <strong>Simpan Pengaturan WA Fonnte</strong> lalu tes kirim.</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">📜 Log Pengiriman WA Fonnte (30 Terakhir)</div>
-                  <div class="card-subtitle">Status antrean dan respon HTTP langsung dari server gateway</div>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="loadWaLogs(true)">🔄 Muat Ulang Log</button>
-              </div>
-              <div class="table-responsive">
-                <table>
-                  <thead><tr><th>Waktu</th><th>Siswa</th><th>No. WA Ortu</th><th>Mode</th><th>Gateway</th><th>Status &amp; Respon</th></tr></thead>
-                  <tbody id="tbodyWaLogs"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab 3: Data Siswa (Bersih Full-Width, Tambah/Edit/CSV via Modal) -->
-          <div id="admin-tab-siswa" class="admin-pane hidden">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">🎓 Daftar Siswa (<span id="countAdminSiswa">0</span>)</div>
-                  <div class="card-subtitle">Klik tombol Tambah Siswa atau Impor CSV untuk menambah data lewat modal</div>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-supa" onclick="openModalSiswa()">➕ Tambah Siswa</button>
-                  <button type="button" class="btn btn-outline" onclick="openModal('modalImportCsv')">📥 Impor CSV</button>
-                  <button type="button" class="btn btn-danger" onclick="hapusSemuaSiswa()">🗑️ Hapus Semua Siswa</button>
-                  <button type="button" class="btn btn-outline" onclick="navigate('jadwal')">🗓️ Jadwal Kelas</button>
-                  <button type="button" class="btn btn-primary" onclick="navigate('kartu')">🪪 Kartu Pelajar</button>
-                </div>
-              </div>
-              <input type="file" id="hiddenUploadFotoSiswa" accept="image/*" class="hidden">
-              <div class="table-responsive">
-                <table>
-                  <thead><tr><th>Foto</th><th>NISN &amp; Nama</th><th>Kelas &amp; Jadwal</th><th>No. WA Ortu</th><th>Akun Belajar</th><th>Token</th><th>Aksi</th></tr></thead>
-                  <tbody id="tbodyAdminSiswa"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab 4: Data Guru (Bersih Full-Width, Tambah/Edit via Modal) -->
-          <div id="admin-tab-guru" class="admin-pane hidden">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">👩‍🏫 Daftar Guru (<span id="countAdminGuru">0</span>)</div>
-                  <div class="card-subtitle">Tambah atau edit data guru serta pengecualian jadwal melalui modal</div>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-supa" onclick="openModalGuru()">➕ Tambah Guru</button>
-                  <button type="button" class="btn btn-outline" onclick="openModal('modalImportGuruCsv')">📥 Import CSV</button>
-                  <button type="button" class="btn btn-danger" onclick="hapusSemuaGuru()">🗑️ Hapus Semua Guru</button>
-                  <button type="button" class="btn btn-outline" onclick="navigate('jadwal')">🗓️ Atur Jadwal Massal</button>
-                </div>
-              </div>
-              <div class="table-responsive">
-                <table>
-                  <thead><tr><th>NIP / Username</th><th>Nama Guru</th><th>Jabatan</th><th>Jadwal Diikuti</th><th>Aksi</th></tr></thead>
-                  <tbody id="tbodyAdminGuru"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW: CETAK KARTU PELAJAR LANDSCAPE MODERN ==================== -->
-        <section id="view-kartu" class="hidden">
-          <div class="card no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-              <select id="kartuFilterKelas" class="form-control" style="width:auto;" onchange="renderKartuSiswa()">
-                <option value="">Semua Kelas</option>
-              </select>
-              <select id="kartuTema" class="form-control" style="width:auto;" onchange="renderKartuSiswa()">
-                <option value="indigo">Tema: Indigo Modern</option>
-                <option value="blue">Tema: Biru Sekolah</option>
-                <option value="emerald">Tema: Hijau Emerald</option>
-                <option value="maroon">Tema: Merah Marun</option>
-              </select>
-              <select id="kartuBarcodeFooter" class="form-control" style="width:auto;" onchange="renderKartuSiswa()">
-                <option value="ya">QR Code + Barcode 1D</option>
-                <option value="tidak">QR Code Saja (Bersih)</option>
-              </select>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak Kartu Landscape (A4)</button>
-          </div>
-          <div id="gridKartuSiswa" class="idcard-grid"></div>
-        </section>
-
-      </main>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 1: BUAT / EDIT JADWAL KUSTOM (PER HARI) ==================== -->
-  <div id="modalJadwal" class="modal-backdrop no-print" onclick="if(event.target.id==='modalJadwal') closeModal('modalJadwal')">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-head">
-        <div id="titleModalJadwal" class="modal-head-title">➕ Buat Jadwal Kustom Baru</div>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modalJadwal')" aria-label="Tutup">&times;</button>
-      </div>
-      <form id="formMasterJadwal" style="display:flex; flex-direction:column; flex:1; min-height:0;">
-        <div class="modal-body">
-          <input type="hidden" id="jadEditId" value="">
-          <div class="grid-2" style="margin-bottom:0;">
-            <div class="form-group">
-              <label for="jadNama">Nama Jadwal</label>
-              <input type="text" id="jadNama" class="form-control" placeholder="Contoh: Reguler Pagi / Shift Siang / Ramadhan" required>
-            </div>
-            <div class="form-group">
-              <label for="jadToleransi">Toleransi Keterlambatan (Menit)</label>
-              <input type="number" id="jadToleransi" class="form-control" value="5" min="0" max="120" required>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="jadKet">Keterangan (Opsional)</label>
-            <input type="text" id="jadKet" class="form-control" placeholder="Contoh: Jam pulang Jumat lebih awal, Sabtu ekskul">
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:12px 0 8px;">
-            <strong style="font-size:13.5px;">Pengaturan Jam Masuk &amp; Pulang Per Hari:</strong>
-            <button type="button" class="btn btn-outline btn-sm" onclick="samakanJamSenin()">⚡ Samakan Jam Senin ke Semua Hari Aktif</button>
-          </div>
-
-          <div class="table-responsive">
-            <table class="day-sched-table">
-              <thead>
-                <tr>
-                  <th style="width:120px;">Hari</th>
-                  <th style="width:110px;">Status</th>
-                  <th>Jam Masuk</th>
-                  <th>Jam Pulang</th>
-                </tr>
-              </thead>
-              <tbody id="tbodyModalJadwalHari"></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn btn-outline" onclick="closeModal('modalJadwal')">Batal</button>
-          <button type="submit" id="btnSimpanJadwal" class="btn btn-supa">💾 Simpan Jadwal</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: TAMBAH / EDIT SISWA ==================== -->
-  <div id="modalSiswa" class="modal-backdrop no-print" onclick="if(event.target.id==='modalSiswa') closeModal('modalSiswa')">
-    <div class="modal-dialog">
-      <div class="modal-head">
-        <div id="titleModalSiswa" class="modal-head-title">➕ Tambah Siswa Baru</div>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modalSiswa')" aria-label="Tutup">&times;</button>
-      </div>
-      <form id="formModalSiswa" style="display:flex; flex-direction:column; flex:1; min-height:0;">
-        <div class="modal-body">
-          <input type="hidden" id="siswaEditId" value="">
-          <div class="grid-2" style="margin-bottom:0;">
-            <div class="form-group"><label for="inSiswaNisn">NISN</label><input type="text" id="inSiswaNisn" class="form-control" required></div>
-            <div class="form-group"><label for="inSiswaKelas">Kelas</label><input type="text" id="inSiswaKelas" class="form-control" placeholder="Contoh: VII-A" required></div>
-          </div>
-          <div class="form-group"><label for="inSiswaNama">Nama Lengkap Siswa</label><input type="text" id="inSiswaNama" class="form-control" required></div>
-          <div class="form-group"><label for="inSiswaHp">No. WA Orang Tua (Fonnte)</label><input type="text" id="inSiswaHp" class="form-control" placeholder="Contoh: 081234567890"></div>
-          <div class="form-group"><label for="inSiswaAkunBelajar">Akun Belajar</label><input type="text" id="inSiswaAkunBelajar" class="form-control" placeholder="Nama akun atau email belajar"></div>
-          <div class="form-group">
-            <label for="inSiswaFoto">Foto Siswa 3x4 (Opsional — untuk Kartu Pelajar)</label>
-            <input type="file" id="inSiswaFoto" accept="image/*" class="form-control">
-            <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">Kosongkan saat edit jika tidak ingin mengganti foto yang sudah ada.</div>
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn btn-outline" onclick="closeModal('modalSiswa')">Batal</button>
-          <button type="submit" id="btnSimpanSiswa" class="btn btn-supa">💾 Simpan Siswa</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3: IMPOR CSV SISWA ==================== -->
-  <div id="modalImportCsv" class="modal-backdrop no-print" onclick="if(event.target.id==='modalImportCsv') closeModal('modalImportCsv')">
-    <div class="modal-dialog">
-      <div class="modal-head">
-        <div class="modal-head-title">📥 Impor Massal Data Siswa (CSV)</div>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modalImportCsv')" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
-          Format kolom CSV: <code>NISN,Nama,Kelas,NoHP,AkunBelajar</code>. Token QR/Barcode unik akan dibuat otomatis untuk setiap siswa baru.
-        </p>
-        <div class="form-group">
-          <label for="fileCsvSiswa">Pilih File CSV</label>
-          <input type="file" id="fileCsvSiswa" accept=".csv" class="form-control">
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" onclick="closeModal('modalImportCsv')">Batal</button>
-        <button type="button" id="btnImportCsv" class="btn btn-supa" onclick="importCsvSiswa()">⬆️ Unggah &amp; Impor</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3B: IMPOR CSV GURU ==================== -->
-  <div id="modalImportGuruCsv" class="modal-backdrop no-print" onclick="if(event.target.id==='modalImportGuruCsv') closeModal('modalImportGuruCsv')">
-    <div class="modal-dialog">
-      <div class="modal-head">
-        <div class="modal-head-title">📥 Import CSV Data Guru</div>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modalImportGuruCsv')" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
-          Format kolom CSV: <code>NIP,Nama,Jabatan,Password</code>. Header boleh disertakan. Password kosong akan memakai <code>guru123</code>.
-        </p>
-        <div class="form-group">
-          <label for="fileCsvGuru">Pilih File CSV</label>
-          <input type="file" id="fileCsvGuru" accept=".csv" class="form-control">
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-outline" onclick="closeModal('modalImportGuruCsv')">Batal</button>
-        <button type="button" id="btnImportCsvGuru" class="btn btn-supa" onclick="importCsvGuru()">⬆️ Unggah &amp; Import</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 4: TAMBAH / EDIT GURU ==================== -->
-  <div id="modalGuru" class="modal-backdrop no-print" onclick="if(event.target.id==='modalGuru') closeModal('modalGuru')">
-    <div class="modal-dialog">
-      <div class="modal-head">
-        <div id="titleModalGuru" class="modal-head-title">➕ Tambah Guru Baru</div>
-        <button type="button" class="modal-close-btn" onclick="closeModal('modalGuru')" aria-label="Tutup">&times;</button>
-      </div>
-      <form id="formModalGuru" style="display:flex; flex-direction:column; flex:1; min-height:0;">
-        <div class="modal-body">
-          <input type="hidden" id="guruEditId" value="">
-          <div class="form-group">
-            <label for="inGuruNip">NIP / Username Login</label>
-            <input type="text" id="inGuruNip" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label for="inGuruNama">Nama Lengkap Guru</label>
-            <input type="text" id="inGuruNama" class="form-control" required>
-          </div>
-          <div class="grid-2" style="margin-bottom:0;">
-            <div class="form-group">
-              <label for="inGuruJabatan">Jabatan / Mapel</label>
-              <input type="text" id="inGuruJabatan" class="form-control" placeholder="Guru Mapel" required>
-            </div>
-            <div class="form-group">
-              <label for="inGuruJadwal">Jadwal Guru</label>
-              <select id="inGuruJadwal" class="form-control"><option value="">Ikut Jadwal Default Guru</option></select>
-            </div>
-          </div>
-          <div id="wrapInGuruPass" class="form-group">
-            <label for="inGuruPass">Password Login Awal</label>
-            <input type="text" id="inGuruPass" class="form-control" value="guru123">
-          </div>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn btn-outline" onclick="closeModal('modalGuru')">Batal</button>
-          <button type="submit" id="btnSimpanGuru" class="btn btn-supa">💾 Simpan Guru</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL LIGHTBOX FOTO SELFIE / SISWA ==================== -->
-  <div id="globalFotoModal" class="modal-backdrop no-print" onclick="if(event.target.id==='globalFotoModal') closeFotoModal()">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong id="globalFotoTitle">Pratinjau Foto</strong>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeFotoModal()">Tutup</button>
-      </div>
-      <img id="globalFotoImg" src="" alt="Foto" style="width:100%; max-height:70vh; object-fit:contain; border-radius:10px; background:#020617;">
-    </div>
-  </div>
-
-  <script src="assets/app.js"></script>
-</body>
-</html>
+        </td>
+      `;
+
+      const cb = tr.children[0].firstChild;
+      cb.onchange = () => { if (isLoggedIn) { item.checked = cb.checked; autoSave(); render(); } };
+
+      const toggle = tr.children[2].firstChild;
+      toggle.onclick = () => { if (isLoggedIn) { item.active = !item.active; autoSave(); render(); } };
+
+      const timeInput = tr.children[3].firstChild;
+      timeInput.onchange = e => { if (isLoggedIn) { item.time = e.target.value; autoSave(); } };
+
+      const nameInput = tr.children[4].firstChild;
+      nameInput.onchange = e => { if (isLoggedIn) { item.name = e.target.value; autoSave(); } };
+
+      const btns = tr.children[5].querySelectorAll("button");
+      if (isLoggedIn) {
+        btns[0].onclick = () => openAudioPicker(item);
+      }
+
+      btns[1].onclick = () => {
+        if (!item.file) return;
+        if (p.dataset.currentFile === item.file && !p.paused) {
+          p.pause();
+          p.currentTime = 0;
+          p.dataset.currentFile = "";
+          btns[1].innerText = "Play";
+        } else {
+          document.querySelectorAll("#bel-app-root .btn-play").forEach(b => b.innerText = "Play");
+          p.pause();
+          p.muted = isMuted;
+          p.volume = 1.0;
+          p.src = item.file;
+          p.dataset.currentFile = item.file;
+          p.play().then(() => {
+            audioUnlocked = true;
+            updateAudioStatusIndicator();
+            btns[1].innerText = "Stop";
+          }).catch(() => {
+            showToast("Audio gagal diputar. Pastikan file tersedia di Supabase Storage.", 3500);
+          });
+          p.onended = () => {
+            btns[1].innerText = "Play";
+            p.dataset.currentFile = "";
+          };
+        }
+      };
+
+      const moveBtns = tr.children[7].querySelectorAll("button");
+      moveBtns[0].onclick = () => moveRow(i, -1);
+      moveBtns[1].onclick = () => moveRow(i, 1);
+
+      fragment.appendChild(tr);
+    });
+
+    tbody.appendChild(fragment);
+
+    const checkAllEl = $("bel_checkAll");
+    checkAllEl.checked = allChecked && arr.length > 0;
+    checkAllEl.disabled = !isLoggedIn;
+
+    updateStatusButtonLabel();
+    updateAuthUI();
+  }
+
+  function moveRow(index, direction) {
+    if (!isLoggedIn) return;
+    const arr = data[currentDay];
+    const targetIndex = index + direction;
+    if (targetIndex >= 0 && targetIndex < arr.length) {
+      const temp = arr[index];
+      arr[index] = arr[targetIndex];
+      arr[targetIndex] = temp;
+      autoSave();
+      render();
+    }
+  }
+
+  function toggleAll(src) {
+    if (!isLoggedIn) return;
+    data[currentDay].forEach(i => i.checked = src.checked);
+    autoSave();
+    render();
+  }
+
+  function addItem() {
+    if (!isLoggedIn) return;
+    data[currentDay].push({ time: "", name: "", file: "", fileName: "", audioType: "file", active: true, checked: false });
+    autoSave();
+    render();
+  }
+
+  function deleteSelected() {
+    if (!isLoggedIn) return;
+    data[currentDay] = data[currentDay].filter(i => !i.checked);
+    autoSave();
+    render();
+  }
+
+  function sanitizeStorageName(name) {
+    return name.trim().replace(/[^\w.\-() ]+/g, "_").replace(/\s+/g, "_");
+  }
+
+  // Upload file audio ke Supabase Storage
+  function uploadAudioFile() {
+    if (!isLoggedIn || !activeItemForAudio || !sb) return;
+    const folder = $("bel_audioFolderSelect").value;
+    if (folder === "*") {
+      showToast("Pilih folder tujuan sebelum mengunggah audio.", 3000);
+      return;
+    }
+
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "audio/*";
+    input.multiple = true;
+    input.onchange = e => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      const syncLabel = $("bel_syncStatus");
+      const uploadButton = $("bel_uploadAudioButton");
+      uploadButton.disabled = true;
+      syncLabel.innerText = "Mengunggah audio 0/" + files.length + "...";
+      syncLabel.style.opacity = "1";
+
+      let nextFileIndex = 0;
+      let completedCount = 0;
+      const failures = [];
+
+      const uploadOne = async (file) => {
+        const cleanName = sanitizeStorageName(file.name);
+        const storagePath = folder ? (folder + "/" + cleanName) : cleanName;
+        const { error } = await sb.storage
+          .from(AUDIO_BUCKET)
+          .upload(storagePath, file, {
+            upsert: true,
+            contentType: file.type || "audio/mpeg"
+          });
+        if (error) throw error;
+      };
+
+      const uploadWorker = async () => {
+        while (nextFileIndex < files.length) {
+          const file = files[nextFileIndex++];
+          try {
+            await uploadOne(file);
+            completedCount++;
+          } catch (error) {
+            failures.push(file.name + ": " + (error.message || "Gagal mengunggah."));
+          }
+          syncLabel.innerText = "Mengunggah audio " + (completedCount + failures.length) + "/" + files.length + "...";
+        }
+      };
+
+      Promise.all(Array.from({ length: Math.min(3, files.length) }, () => uploadWorker()))
+        .then(() => {
+          uploadButton.disabled = false;
+          loadAudioLibrary(folder);
+          if (failures.length === 0) {
+            showToast(completedCount + " file berhasil diunggah. Pilih file dari daftar untuk memasangnya.", 4000);
+          } else {
+            showToast(completedCount + " berhasil, " + failures.length + " gagal: " + failures.slice(0, 2).join("; "), 6000);
+          }
+        });
+    };
+    input.click();
+  }
+
+  // Membuat folder virtual di Supabase Storage menggunakan file penanda .keep
+  async function createAudioFolder() {
+    if (!isLoggedIn || !sb) return;
+    const rawName = prompt("Masukkan nama folder baru (huruf, angka, strip, garis bawah):");
+    if (rawName === null || !rawName.trim()) return;
+
+    const cleanFolder = rawName.trim().replace(/[^a-zA-Z0-9_\- ]+/g, "").replace(/\s+/g, "_");
+    if (!cleanFolder) {
+      showToast("Nama folder tidak valid.", 3000);
+      return;
+    }
+
+    try {
+      const placeholder = new Blob(["folder"], { type: "text/plain" });
+      const { error } = await sb.storage
+        .from(AUDIO_BUCKET)
+        .upload(cleanFolder + "/" + FOLDER_KEEP_FILE, placeholder, {
+          upsert: true,
+          contentType: "text/plain"
+        });
+      if (error) throw error;
+      showToast('Folder "' + cleanFolder + '" berhasil dibuat ✓', 2200);
+      loadAudioLibrary(cleanFolder);
+    } catch (error) {
+      showToast("Gagal membuat folder: " + (error.message || "Periksa kebijakan Storage."), 4000);
+    }
+  }
+
+  function openAudioPicker(item) {
+    if (!isLoggedIn) return;
+    activeItemForAudio = item;
+    $("bel_audioSearch").value = "";
+    $("bel_audioPickerModal").style.display = "flex";
+    loadAudioLibrary("");
+  }
+
+  function closeAudioPicker() {
+    $("bel_audioPickerModal").style.display = "none";
+    activeItemForAudio = null;
+  }
+
+  // Membaca daftar folder & file audio dari Supabase Storage
+  async function loadAudioLibrary(selectedFolder) {
+    const list = $("bel_audioLibraryList");
+    list.textContent = "Memuat nada tersimpan dari Supabase...";
+
+    if (!sb) {
+      list.textContent = "Supabase belum terkonfigurasi.";
+      return;
+    }
+
+    try {
+      const { data: rootItems, error: rootError } = await sb.storage
+        .from(AUDIO_BUCKET)
+        .list("", { limit: 1000, sortBy: { column: "name", order: "asc" } });
+
+      if (rootError) throw rootError;
+
+      const folders = [];
+      const files = [];
+
+      const pushFile = (folderName, fileObj) => {
+        if (!fileObj || !fileObj.name) return;
+        if (fileObj.name === FOLDER_KEEP_FILE || fileObj.name === ".emptyFolderPlaceholder") return;
+        const storagePath = folderName ? (folderName + "/" + fileObj.name) : fileObj.name;
+        const { data: pub } = sb.storage.from(AUDIO_BUCKET).getPublicUrl(storagePath);
+        files.push({
+          fileName: fileObj.name,
+          folder: folderName,
+          storagePath: storagePath,
+          filePath: pub.publicUrl
+        });
+      };
+
+      (rootItems || []).forEach(entry => {
+        if (entry.id === null) {
+          folders.push(entry.name);
+        } else {
+          pushFile("", entry);
+        }
+      });
+
+      await Promise.all(
+        folders.map(async (folderName) => {
+          const { data: subItems, error: subError } = await sb.storage
+            .from(AUDIO_BUCKET)
+            .list(folderName, { limit: 1000, sortBy: { column: "name", order: "asc" } });
+          if (!subError && Array.isArray(subItems)) {
+            subItems.forEach(entry => {
+              if (entry.id !== null) pushFile(folderName, entry);
+            });
+          }
+        })
+      );
+
+      folders.sort((a, b) => a.localeCompare(b));
+      files.sort((a, b) => a.fileName.localeCompare(b.fileName));
+
+      list.replaceChildren();
+      const folderSelect = $("bel_audioFolderSelect");
+      folderSelect.replaceChildren();
+
+      const rootOption = document.createElement("option");
+      rootOption.value = "";
+      rootOption.textContent = "Folder utama (" + AUDIO_BUCKET + ")";
+      folderSelect.appendChild(rootOption);
+
+      const allFoldersOption = document.createElement("option");
+      allFoldersOption.value = "*";
+      allFoldersOption.textContent = "Semua folder";
+      folderSelect.appendChild(allFoldersOption);
+
+      folders.forEach(folder => {
+        const option = document.createElement("option");
+        option.value = folder;
+        option.textContent = folder;
+        folderSelect.appendChild(option);
+      });
+
+      folderSelect.value = selectedFolder === "*" || (selectedFolder && folders.includes(selectedFolder))
+        ? selectedFolder
+        : "";
+      updateDeleteAudioFolderButton();
+
+      if (files.length === 0) {
+        list.textContent = "Belum ada nada tersimpan. Unggah file audio terlebih dahulu.";
+        return;
+      }
+
+      files.forEach(audio => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #eee;";
+        row.dataset.audioName = audio.fileName.toLocaleLowerCase();
+        row.dataset.audioFolder = audio.folder || "";
+
+        const name = document.createElement("span");
+        name.textContent = audio.folder ? audio.fileName + " — " + audio.folder : audio.fileName;
+        name.style.cssText = "min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px;";
+        name.title = name.textContent;
+
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex; gap:6px; flex-shrink:0;";
+
+        const selectButton = document.createElement("button");
+        selectButton.type = "button";
+        selectButton.className = "btn btn-sm add-btn";
+        selectButton.textContent = "Pilih";
+        selectButton.onclick = () => {
+          if (!isLoggedIn || !activeItemForAudio) return;
+          activeItemForAudio.file = audio.filePath;
+          activeItemForAudio.fileName = audio.fileName;
+          activeItemForAudio.audioType = "file";
+          autoSave();
+          render();
+          closeAudioPicker();
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "btn btn-sm delete-btn";
+        deleteButton.textContent = "Hapus";
+        deleteButton.onclick = () => openConfirmDeleteModal(audio.storagePath, audio.filePath, audio.fileName);
+
+        actions.append(selectButton, deleteButton);
+        row.append(name, actions);
+        list.appendChild(row);
+      });
+
+      const noResults = document.createElement("div");
+      noResults.id = "bel_audioLibraryNoResults";
+      noResults.textContent = "Tidak ada nama file yang cocok.";
+      noResults.style.display = "none";
+      noResults.style.padding = "10px 0";
+      list.appendChild(noResults);
+      filterAudioLibrary();
+    } catch (error) {
+      list.textContent = "Gagal memuat daftar nada: " + (error.message || "Periksa bucket & policy Supabase.");
+    }
+  }
+
+  function filterAudioLibrary() {
+    const query = $("bel_audioSearch").value.trim().toLocaleLowerCase();
+    const selectedFolder = $("bel_audioFolderSelect").value;
+    const rows = document.querySelectorAll("#bel_audioLibraryList [data-audio-name]");
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+      const matchesName = row.dataset.audioName.includes(query);
+      const matchesFolder = selectedFolder === "*" || row.dataset.audioFolder === selectedFolder;
+      const matches = matchesName && matchesFolder;
+      row.style.display = matches ? "flex" : "none";
+      if (matches) visibleCount++;
+    });
+
+    const noResults = $("bel_audioLibraryNoResults");
+    if (noResults) noResults.style.display = visibleCount === 0 ? "block" : "none";
+    updateDeleteAudioFolderButton();
+  }
+
+  function updateDeleteAudioFolderButton() {
+    const selectedFolder = $("bel_audioFolderSelect").value;
+    $("bel_deleteAudioFolderButton").disabled = !isLoggedIn || !selectedFolder || selectedFolder === "*";
+  }
+
+  function openConfirmDeleteModal(storagePath, publicUrl, fileName) {
+    if (!isLoggedIn) return;
+    const modal = $("bel_confirmDeleteModal");
+    const text = $("bel_confirmDeleteText");
+    const btn = $("bel_confirmDeleteBtn");
+    $("bel_confirmDeleteCancelButton").textContent = "Batal";
+    btn.textContent = "Hapus";
+    text.textContent = 'Apakah Anda yakin ingin menghapus nada "' + fileName + '" dari penyimpanan?';
+    modal.style.display = "flex";
+    btn.onclick = () => {
+      closeConfirmDelete();
+      deleteAudioLibraryFile(storagePath, publicUrl);
+    };
+  }
+
+  function confirmDeleteAudioFolder() {
+    if (!isLoggedIn) return;
+    const folderName = $("bel_audioFolderSelect").value;
+    if (!folderName || folderName === "*") return;
+
+    const modal = $("bel_confirmDeleteModal");
+    const text = $("bel_confirmDeleteText");
+    const btn = $("bel_confirmDeleteBtn");
+    $("bel_confirmDeleteCancelButton").textContent = "BATAL";
+    btn.textContent = "YA";
+    text.textContent = 'Menghapus folder "' + folderName + '" akan menghapus seluruh file di dalamnya.';
+    modal.style.display = "flex";
+    btn.onclick = () => {
+      closeConfirmDelete();
+      deleteAudioFolder(folderName);
+    };
+  }
+
+  async function deleteAudioFolder(folderName) {
+    if (!isLoggedIn || !sb) return;
+    const deleteButton = $("bel_deleteAudioFolderButton");
+    deleteButton.disabled = true;
+
+    try {
+      const { data: items, error: listErr } = await sb.storage
+        .from(AUDIO_BUCKET)
+        .list(folderName, { limit: 1000 });
+      if (listErr) throw listErr;
+
+      const paths = (items || [])
+        .filter(item => item.name)
+        .map(item => folderName + "/" + item.name);
+
+      if (paths.length > 0) {
+        const { error: rmErr } = await sb.storage.from(AUDIO_BUCKET).remove(paths);
+        if (rmErr) throw rmErr;
+      }
+
+      const { data: pubFolder } = sb.storage.from(AUDIO_BUCKET).getPublicUrl(folderName + "/");
+      const folderUrlPrefix = pubFolder.publicUrl;
+
+      let scheduleChanged = false;
+      Object.keys(modeSchedules).forEach(mode => {
+        Object.keys(modeSchedules[mode] || {}).forEach(day => {
+          (modeSchedules[mode][day] || []).forEach(item => {
+            if (typeof item.file === "string" && item.file.startsWith(folderUrlPrefix)) {
+              item.file = "";
+              item.fileName = "";
+              item.audioType = "file";
+              scheduleChanged = true;
+            }
+          });
+        });
+      });
+
+      const player = $("bel_player");
+      if ((player.dataset.currentFile || "").startsWith(folderUrlPrefix)) {
+        player.pause();
+        player.currentTime = 0;
+        player.dataset.currentFile = "";
+      }
+
+      if (scheduleChanged) autoSave();
+      render();
+      loadAudioLibrary("");
+      showToast("Folder berhasil dihapus ✓", 2500);
+    } catch (error) {
+      updateDeleteAudioFolderButton();
+      loadAudioLibrary(folderName);
+      showToast("Gagal menghapus folder: " + (error.message || "Error Storage"), 3500);
+    }
+  }
+
+  function closeConfirmDelete() {
+    $("bel_confirmDeleteModal").style.display = "none";
+  }
+
+  async function deleteAudioLibraryFile(storagePath, publicUrl) {
+    if (!isLoggedIn || !sb) return;
+    const currentFolder = $("bel_audioFolderSelect").value;
+
+    try {
+      const { error } = await sb.storage.from(AUDIO_BUCKET).remove([storagePath]);
+      if (error) throw error;
+
+      let scheduleChanged = false;
+      Object.keys(modeSchedules).forEach(mode => {
+        Object.keys(modeSchedules[mode] || {}).forEach(day => {
+          (modeSchedules[mode][day] || []).forEach(item => {
+            if (item.file === publicUrl) {
+              item.file = "";
+              item.fileName = "";
+              item.audioType = "file";
+              scheduleChanged = true;
+            }
+          });
+        });
+      });
+
+      const player = $("bel_player");
+      if (player.dataset.currentFile === publicUrl) {
+        player.pause();
+        player.currentTime = 0;
+        player.dataset.currentFile = "";
+      }
+
+      if (scheduleChanged) autoSave();
+      render();
+      loadAudioLibrary(currentFolder);
+      showToast("Nada berhasil dihapus ✓", 2000);
+    } catch (error) {
+      showToast("Gagal menghapus nada: " + (error.message || "Error Storage"), 3500);
+    }
+  }
+
+  function toggleDropdown() {
+    if (!isLoggedIn) return;
+    const dd = $("bel_copyDropdown");
+    if (dd.classList.contains("dropdown-open")) {
+      dd.classList.remove("dropdown-open");
+      return;
+    }
+
+    dd.classList.add("dropdown-open");
+    if (dd.innerHTML === "") {
+      days.forEach(d => {
+        const item = document.createElement("div");
+        item.innerText = d;
+        item.style.padding = "8px 12px";
+        item.style.cursor = "pointer";
+        item.style.color = "#333";
+        item.onmouseover = () => item.style.background = "#f0f0f0";
+        item.onmouseout = () => item.style.background = "#fff";
+        item.onclick = () => {
+          copyFromDay(d);
+          dd.classList.remove("dropdown-open");
+        };
+        dd.appendChild(item);
+      });
+    }
+  }
+
+  function copyFromDay(sourceDay) {
+    if (!isLoggedIn || sourceDay === currentDay) return;
+    data[currentDay] = JSON.parse(JSON.stringify(data[sourceDay]));
+    autoSave();
+    render();
+  }
+
+  window.addEventListener("click", function(e) {
+    const btn = $("bel_copyDropdownBtn");
+    const dd = $("bel_copyDropdown");
+    if (btn && !btn.contains(e.target) && dd && !dd.contains(e.target)) {
+      dd.classList.remove("dropdown-open");
+    }
+  });
+
+  function backup() {
+    const blob = new Blob([JSON.stringify(serializeSchedules(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "backup-jadwal-bel.json";
+    a.click();
+  }
+
+  function restore(e) {
+    if (!isLoggedIn) return;
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        loadSchedules(JSON.parse(reader.result));
+        autoSave();
+        init();
+        showToast("Jadwal berhasil di-restore ✓", 2200);
+      } catch (err) {
+        showToast("File backup JSON tidak valid!", 3500);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  /* ===== LOGIKA FULLSCREEN MODE (AMAN UNTUK BLOGGER) ===== */
+  function toggleFullscreen() {
+    const root = $("bel-app-root");
+    const isAppFullscreen = root.classList.contains("app-fullscreen-mode");
+
+    if (!isAppFullscreen) {
+      root.classList.add("app-fullscreen-mode");
+      try {
+        let p = null;
+        if (root.requestFullscreen) p = root.requestFullscreen();
+        else if (root.webkitRequestFullScreen) p = root.webkitRequestFullScreen();
+        if (p && p.catch) p.catch(() => {});
+      } catch (err) {}
+      updateFullscreenIcons(true);
+    } else {
+      root.classList.remove("app-fullscreen-mode");
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitFullscreenElement && document.webkitCancelFullScreen) document.webkitCancelFullScreen();
+      } catch (err) {}
+      updateFullscreenIcons(false);
+    }
+  }
+
+  function updateFullscreenIcons(isFullscreen) {
+    const svg = $("bel_fullscreenIconSvg");
+    const btn = $("bel_btnFullscreenHeader");
+    if (!svg || !btn) return;
+
+    if (isFullscreen) {
+      btn.style.background = "#e74c3c";
+      btn.title = "Keluar Layar Penuh";
+      svg.innerHTML = `<path d="M4 4l6 6M4 10h6V4M20 4l-6 6M20 10h-6V4M4 20l6-6M4 14h6v6M20 20l-6-6M20 14h-6v6"/>`;
+    } else {
+      btn.style.background = "#2980b9";
+      btn.title = "Layar Penuh";
+      svg.innerHTML = `<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>`;
+    }
+  }
+
+  function handleNativeFullscreenExit() {
+    const root = $("bel-app-root");
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && root) {
+      root.classList.remove("app-fullscreen-mode");
+      updateFullscreenIcons(false);
+    }
+  }
+
+  document.addEventListener("fullscreenchange", handleNativeFullscreenExit);
+  document.addEventListener("webkitfullscreenchange", handleNativeFullscreenExit);
+
+  function toggleMute() {
+    isMuted = !isMuted;
+    localStorage.setItem("audioMuted", String(isMuted));
+    $("bel_player").muted = isMuted;
+    updateMuteButton();
+    updateAudioStatusIndicator();
+  }
+
+  function updateMuteButton() {
+    const button = $("bel_btnMute");
+    const icon = $("bel_muteIconSvg");
+    if (!button || !icon) return;
+
+    button.title = isMuted ? "Aktifkan suara" : "Bisukan audio";
+    button.setAttribute("aria-label", button.title);
+    button.style.background = isMuted ? "#7f8c8d" : "#2980b9";
+    icon.innerHTML = isMuted
+      ? '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/>'
+      : '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>';
+  }
+
+  // Timer Pemutaran Bel Otomatis
+  setInterval(() => {
+    const nowDayIndex = new Date().getDay();
+    const autoDay = days[nowDayIndex];
+
+    if (manualOverride && (Date.now() - lastManualTime > 3600000)) manualOverride = false;
+    if (!manualOverride && autoDay && currentDay !== autoDay) {
+      currentDay = autoDay;
+      localStorage.setItem("currentDay", currentDay);
+      init();
+    }
+
+    const now = new Date();
+    const dtEl = $("bel_datetime");
+    if (dtEl) {
+      dtEl.innerText = now.toLocaleString("id-ID", { dateStyle: "full", timeStyle: "medium" });
+    }
+
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const time = hh + ":" + mm;
+
+    const today = days[now.getDay()];
+    if (!today) return;
+    const dateKey = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0")
+    ].join("-");
+
+    (data[today] || []).forEach((item, i) => {
+      const key = dateKey + "-" + currentMode + "-" + today + "-" + i + "-" + item.time;
+      if (bellActivated && item.active && item.time === time && item.file && lastPlayedKey !== key) {
+        const p = $("bel_player");
+        lastPlayedKey = key;
+        p.pause();
+        p.muted = isMuted;
+        p.volume = 1.0;
+        p.src = item.file;
+        p.dataset.currentFile = item.file;
+        p.onended = () => {
+          p.dataset.currentFile = "";
+          document.querySelectorAll("#bel-app-root .btn-play").forEach(b => b.innerText = "Play");
+        };
+        p.play().then(() => {
+          audioUnlocked = true;
+          updateAudioStatusIndicator();
+          showToast("🔔 Membunyikan Bel: " + (item.name || item.fileName), 4000);
+        }).catch(err => {
+          if (lastPlayedKey === key) lastPlayedKey = "";
+          if (lastAutoplayWarningKey !== key) {
+            lastAutoplayWarningKey = key;
+            console.warn("Browser memblokir autoplay audio:", err);
+            showToast("⚠️ Klik tombol 'Aktifkan Bel' di kanan atas agar suara otomatis keluar.", 6000);
+          }
+        });
+      }
+    });
+  }, 1000);
+
+  function toggleStatusButton() {
+    if (!isLoggedIn) return;
+    const arr = data[currentDay] || [];
+    const btn = $("bel_statusBtn");
+    const isActive = arr.some(i => i.active);
+
+    if (isActive) {
+      arr.forEach(i => i.active = false);
+      btn.innerText = "Aktifkan Status";
+    } else {
+      arr.forEach(i => i.active = true);
+      btn.innerText = "Non Aktif Status";
+    }
+
+    autoSave();
+    render();
+  }
+
+  function updateStatusButtonLabel() {
+    const arr = data[currentDay] || [];
+    const btn = $("bel_statusBtn");
+    if (!btn) return;
+    const isActive = arr.some(i => i.active);
+    btn.innerText = isActive ? "Non Aktif Status" : "Aktifkan Status";
+  }
+
+  // Ekspor handler publik agar aman dari bentrok fungsi bawaan Blogger
+  window.BelApp = {
+    activateBellPage,
+    forceUnlockAudio,
+    toggleMute,
+    toggleFullscreen,
+    openLoginModal,
+    closeLoginModal,
+    handleLogin,
+    logout,
+    toggleStatusButton,
+    addItem,
+    deleteSelected,
+    toggleDropdown,
+    backup,
+    restore,
+    toggleAll,
+    filterAudioLibrary,
+    createAudioFolder,
+    confirmDeleteAudioFolder,
+    uploadAudioFile,
+    closeAudioPicker,
+    closeConfirmDelete
+  };
+
+  updateMuteButton();
+  updateAudioStatusIndicator();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
